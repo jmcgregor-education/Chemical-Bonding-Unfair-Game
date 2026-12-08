@@ -59,10 +59,10 @@ select:focus,input:focus{outline:none;border-color:var(--gold)}
 .sc .n{display:flex;align-items:center;gap:6px;font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sc .s{font-size:clamp(28px,3.4vw,40px);line-height:1.05;font-variant-numeric:tabular-nums}
 .sc .tag{position:absolute;top:-10px;right:8px;background:var(--gold);color:#1a1300;font-size:11px;font-weight:900;border-radius:6px;padding:1px 6px}
-#board{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:auto repeat(4,minmax(64px,1fr));gap:clamp(5px,.8vw,10px);min-height:420px}
-.ch{background:var(--deep);border:2px solid var(--line);border-radius:10px;display:grid;place-items:center;text-align:center;padding:10px 6px;color:var(--gold2);font-size:clamp(15px,1.9vw,24px);line-height:1.05;min-height:72px}
+#board{flex:1;display:grid;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));grid-template-rows:auto repeat(4,minmax(64px,1fr));gap:clamp(5px,.8vw,10px);min-height:420px}
+.ch{background:var(--deep);border:2px solid var(--line);border-radius:10px;display:grid;place-items:center;text-align:center;padding:10px 6px;color:var(--gold2);font-size:clamp(13px,1.45vw,22px);line-height:1.05;min-height:72px}
 .ch small{display:block;font-family:system-ui,sans-serif;color:var(--muted);font-size:clamp(11px,1vw,13px);font-weight:600;letter-spacing:0;margin-top:4px}
-.tile{background:linear-gradient(180deg,#1d3480,#12245e);border:2px solid #2c4699;border-radius:10px;color:var(--gold);font-size:clamp(34px,5.5vw,72px);text-shadow:0 3px 0 rgba(0,0,0,.45);transition:transform .12s,border-color .12s}
+.tile{background:linear-gradient(180deg,#1d3480,#12245e);border:2px solid #2c4699;border-radius:10px;color:var(--gold);font-size:clamp(28px,4.4vw,64px);text-shadow:0 3px 0 rgba(0,0,0,.45);transition:transform .12s,border-color .12s}
 .tile:hover:not(:disabled){transform:scale(1.03);border-color:var(--gold)}
 .tile:disabled{background:var(--deep);border-color:#1a2654;color:#3b4a80;font-size:clamp(16px,2vw,24px);text-shadow:none}
 .tile .who{display:block;font-family:system-ui,sans-serif;font-size:clamp(10px,1vw,13px);letter-spacing:0;font-weight:600;color:#56659c}
@@ -158,8 +158,8 @@ sub,sup{font-size:.68em;line-height:0}
     <div class="logo disp">THE UNFAIR GAME</div>
     <div class="sub">Chemical Bonding Edition</div>
     <div class="plan">
-      <div><b>Round 1</b>Ionic bonding, naming &amp; formulas</div>
-      <div><b>Round 2</b>Covalent, shapes &amp; IMFs. Double points, signs showing</div>
+      <div><b>Round 1</b>Ionic &amp; covalent bonding, naming &amp; formulas</div>
+      <div><b>Round 2</b>Lewis structures, polarity, VSEPR &amp; IMFs. Double points, signs showing</div>
       <div><b>Final</b>Secret wagers, one hard question</div>
     </div>
     <div class="field"><label for="teamCount"><b>Number of teams</b></label><select id="teamCount"></select></div>
@@ -192,7 +192,7 @@ sub,sup{font-size:.68em;line-height:0}
 const Q=(t,p,a,b,c,d,calc)=>({t,p,o:[a,b,c,d],calc:!!calc});
 
 const ROUNDS=[
-{title:"Round 1: Ionic",cats:[
+{title:"Round 1: Bonding & Naming",cats:[
 {name:"Opposites Attract",topic:"Ionic bonding",qs:[
 Q(1,"What is a cation?","A positively charged ion","A negatively charged ion","A neutral atom","A shared pair of electrons"),
 Q(1,"Ionic bonds typically form between which types of elements?","A metal and a nonmetal","Two nonmetals","Two metals","Two noble gases"),
@@ -244,9 +244,7 @@ Q(3,"What is the formula for tin(IV) bromide?","SnBr4","Sn4Br","SnBr","Sn4Br4"),
 Q(3,"Name CuCl.","copper(I) chloride","copper(II) chloride","copper chloride","monocopper chloride"),
 Q(4,"Name MnO2.","manganese(IV) oxide","manganese(II) oxide","manganese(I) oxide","manganese(III) oxide",true),
 Q(4,"Name Fe2(SO4)3.","iron(III) sulfate","iron(II) sulfate","iron(VI) sulfate","iron(II) sulfide",true),
-Q(4,"Chromium forms two oxides: green Cr2O3 and dark red CrO3. What are their names?","chromium(III) oxide and chromium(VI) oxide","chromium(VI) oxide and chromium(III) oxide","chromium(II) oxide and chromium(III) oxide","chromium(III) oxide and chromium(III) oxide",true)]}
-]},
-{title:"Round 2: Covalent & IMFs",cats:[
+Q(4,"Chromium forms two oxides: green Cr2O3 and dark red CrO3. What are their names?","chromium(III) oxide and chromium(VI) oxide","chromium(VI) oxide and chromium(III) oxide","chromium(II) oxide and chromium(III) oxide","chromium(III) oxide and chromium(III) oxide",true)]},
 {name:"Sharing Is Caring",topic:"Covalent bonding",qs:[
 Q(1,"In a covalent bond, electrons are...","shared between atoms","transferred from one atom to another","free to roam in a sea","destroyed"),
 Q(1,"Covalent bonds usually form between...","two nonmetals","a metal and a nonmetal","two metals","a metal and a noble gas"),
@@ -272,8 +270,36 @@ Q(3,"What is the formula for sulfur hexafluoride?","SF6","S6F","SF5","S2F6"),
 Q(3,"Why do covalent names use Greek prefixes when ionic names don't?","The same two nonmetals can combine in several ratios, so prefixes say exactly how many atoms","Prefixes show the charge on each ion","Ionic compounds are too small to need prefixes","Prefixes are only for compounds that contain hydrogen"),
 Q(4,"A student writes the formula for dinitrogen tetroxide as NO2 \"because it reduces.\" What's wrong?","Molecular formulas show the actual number of atoms and are never reduced","Nothing; molecular formulas are always reduced","It should be written N4O2","The prefixes should have been ignored"),
 Q(4,"Which name is written correctly?","carbon tetrachloride","monocarbon tetrachloride","carbon tetrachlorine","tetracarbon chloride"),
-Q(4,"Which compound is named correctly?","CaCl2: calcium chloride","CaCl2: calcium dichloride","N2O: nitrogen oxide","SO3: monosulfur trioxide")]},
-{name:"Bent Out of Shape",topic:"Lewis structures & VSEPR",qs:[
+Q(4,"Which compound is named correctly?","CaCl2: calcium chloride","CaCl2: calcium dichloride","N2O: nitrogen oxide","SO3: monosulfur trioxide")]}
+]},
+{title:"Round 2: Structure & Forces",cats:[
+{name:"Dot's All, Folks",topic:"Lewis structures",qs:[
+Q(1,"In a Lewis structure, what does a dash between two atoms represent?","A shared pair of electrons","A lone pair","A single electron","An ionic bond"),
+Q(1,"How many valence electrons does an oxygen atom have?","6","2","8","4"),
+Q(1,"What does the octet rule say?","Atoms share electrons until they have 8 in their outer shell","Every atom has 8 protons","Every molecule has 8 atoms","Atoms lose 8 electrons when they bond"),
+Q(2,"How many total valence electrons are in a methane molecule, CH4?","8","5","10","4",true),
+Q(2,"Which atom usually goes in the center of a Lewis structure?","The least electronegative atom (never hydrogen)","The most electronegative atom","Always hydrogen","Whichever atom is written last in the formula"),
+Q(2,"How many bonds does a carbon atom usually form?","4","2","1","3"),
+Q(3,"How many total valence electrons are in ammonia, NH3?","8","4","6","10",true),
+Q(3,"Boron in BF3 has only 6 electrons around it. What does this show?","Boron is an exception to the octet rule","The Lewis structure must be drawn wrong","BF3 is an ionic compound","Fluorine is giving away electrons"),
+Q(3,"For H2O, electrons needed = 12 and electrons available = 8. How many bonds does the molecule have?","2","4","6","1",true),
+Q(4,"In PCl5, phosphorus has 10 electrons around it. Why is that allowed?","Elements in period 3 and below can have an expanded octet","Phosphorus is a metal","The chlorine atoms share their protons","PCl5 is ionic, so octets don't matter"),
+Q(4,"For N2, electrons needed = 16 and electrons available = 10. What holds the two nitrogen atoms together?","A triple bond","A single bond","A double bond","An ionic bond",true),
+Q(4,"How many total valence electrons are in the ammonium ion, NH4^{+}?","8","9","10","5",true)]},
+{name:"Polar Express",topic:"Polarity & solubility",qs:[
+Q(1,"A polar molecule has...","a slightly positive end and a slightly negative end","no electrons","an overall charge, like an ion","only metal atoms"),
+Q(1,"Which phrase describes which substances dissolve in each other?","Like dissolves like","Opposites always mix","Everything dissolves in oil","Heavy dissolves light"),
+Q(1,"What does δ+ on an atom in a molecule mean?","It has a partial positive charge","It has completely lost an electron","It is a proton","It is nonpolar"),
+Q(2,"A bond has a ΔEN of less than 0.4. What kind of bond is it?","nonpolar covalent","polar covalent","ionic","metallic"),
+Q(2,"Why is water such a good solvent?","It is polar, so it attracts other polar molecules and ions","It is nonpolar","It contains metal atoms","It is denser than most liquids"),
+Q(2,"Which substance does NOT dissolve well in water?","Vegetable oil","Table sugar","Table salt","Rubbing alcohol"),
+Q(3,"Nitrogen (EN 3.04) bonds with hydrogen (EN 2.20). What is the ΔEN, and what bond forms?","0.84, polar covalent","0.84, nonpolar covalent","5.24, ionic","0.84, ionic",true),
+Q(3,"Which bond is the most polar?","H–F","H–Cl","H–Br","H–H"),
+Q(3,"Can a molecule with polar bonds be nonpolar overall?","Yes, if its shape is symmetrical so the dipoles cancel","No, polar bonds always make a polar molecule","Only if it is ionic","Only if it contains hydrogen"),
+Q(4,"Which molecule is nonpolar even though its bonds are polar?","SiF4","H2O","NH3","HF"),
+Q(4,"Water is bent and CO2 is linear. Which statement is true?","Water is polar; CO2 is nonpolar","Both are polar","Both are nonpolar","CO2 is polar; water is nonpolar"),
+Q(4,"CH2Cl2 is tetrahedral like CH4, but it is polar. Why?","The C–H and C–Cl bonds pull unequally, so the dipoles don't cancel","Carbon has a lone pair","The molecule is linear","Tetrahedral molecules are always polar")]},
+{name:"Bent Out of Shape",topic:"VSEPR shapes",qs:[
 Q(1,"According to VSEPR theory, electron groups around a central atom...","spread out as far apart as possible","cluster together on one side","always line up in a straight line","pair up with the protons"),
 Q(1,"What is the bond angle in a linear molecule?","180°","120°","109.5°","90°"),
 Q(1,"What is a lone pair?","A pair of valence electrons not shared between atoms","The pair of electrons in a double bond","Two atoms bonded together","A pair of protons in the nucleus"),
@@ -286,6 +312,19 @@ Q(3,"BF3 has three bonded atoms and no lone pairs on boron. What are its shape a
 Q(4,"CO2 contains two double bonds. What is its shape?","linear, because each double bond counts as one electron group","bent, because there are four bonds","tetrahedral, because there are four shared pairs","trigonal planar, because oxygen has lone pairs"),
 Q(4,"CO2 has polar C=O bonds, yet the molecule is nonpolar. Why?","Its linear shape is symmetrical, so the bond dipoles cancel","Carbon and oxygen have equal electronegativity","Double bonds are never polar","Carbon has lone pairs that cancel the charge"),
 Q(4,"Which molecule is polar?","NH3","CH4","CO2","BF3")]},
+{name:"What's Your Angle?",topic:"VSEPR in action",qs:[
+Q(1,"What is the shape of every diatomic molecule, like O2 or HCl?","linear","bent","tetrahedral","trigonal planar"),
+Q(1,"A central atom with 3 bonded atoms and no lone pairs has which bond angle?","120°","180°","109.5°","90°"),
+Q(1,"In VSEPR, how many electron groups does a double bond count as?","1","2","4","0"),
+Q(2,"H2S has 2 bonded atoms and 2 lone pairs on sulfur, just like water. What is its shape?","bent","linear","trigonal planar","tetrahedral"),
+Q(2,"SiH4 has 4 bonded atoms and no lone pairs on silicon. What is its shape?","tetrahedral","trigonal pyramidal","square planar","trigonal planar"),
+Q(2,"Which has the larger bond angle, BF3 or CH4?","BF3 (120°)","CH4 (109.5°)","They are equal","It can't be predicted"),
+Q(3,"PH3 has 3 bonded atoms and 1 lone pair on phosphorus. What is its shape?","trigonal pyramidal","trigonal planar","tetrahedral","bent"),
+Q(3,"HCN is H–C≡N, with no lone pairs on carbon. What are its shape and bond angle?","linear, 180°","bent, 104.5°","trigonal planar, 120°","tetrahedral, 109.5°"),
+Q(3,"Formaldehyde (CH2O) has a C=O double bond and two C–H bonds, with no lone pairs on carbon. What is its shape?","trigonal planar","tetrahedral","trigonal pyramidal","bent"),
+Q(4,"SO2 has 2 bonded atoms and 1 lone pair on sulfur. What are its shape and approximate bond angle?","bent, about 118°","linear, 180°","bent, 104.5°","trigonal planar, 120°"),
+Q(4,"Rank these by bond angle, largest to smallest: CH4, NH3, H2O.","CH4 > NH3 > H2O","H2O > NH3 > CH4","NH3 > CH4 > H2O","They are all equal"),
+Q(4,"NF3 and BF3 both have three fluorine atoms but different shapes. Why?","N has a lone pair (trigonal pyramidal); B has none (trigonal planar)","The fluorine atoms are bigger in NF3","BF3 has double bonds","Nitrogen is a metal")]},
 {name:"May the Force Be With You",topic:"Intermolecular forces",qs:[
 Q(1,"Intermolecular forces act...","between neighboring molecules","between atoms inside a single molecule","inside the nucleus","only in metals"),
 Q(1,"Which IMF is present in ALL substances?","London dispersion forces","Hydrogen bonding","Dipole-dipole forces","Ion-dipole forces"),
@@ -298,16 +337,31 @@ Q(3,"CO and N2 both have 14 electrons. Why does CO boil at a higher temperature?
 Q(3,"When NaCl dissolves in water, which attraction forms between the ions and the water molecules?","Ion-dipole","London dispersion","Hydrogen bonding","Metallic bonding"),
 Q(4,"A \"hydrogen bond\" in water is best described as...","an attraction between an H on one molecule and an O on a neighboring molecule","the covalent bond between H and O inside one molecule","an ionic bond between H^{+} and O^{2-}","a bond between two hydrogen atoms"),
 Q(4,"Which list orders the IMFs from weakest to strongest?","dispersion < dipole-dipole < hydrogen bonding < ion-dipole","ion-dipole < hydrogen bonding < dipole-dipole < dispersion","dipole-dipole < dispersion < ion-dipole < hydrogen bonding","dispersion < hydrogen bonding < dipole-dipole < ion-dipole"),
-Q(4,"Sugar dissolves in water, but oil doesn't. What's the best explanation?","Like dissolves like: sugar and water are polar, oil is nonpolar","Sugar is an ionic compound","Oil is denser than water","Sugar has stronger dispersion forces than water")]}
+Q(4,"Sugar dissolves in water, but oil doesn't. What's the best explanation?","Like dissolves like: sugar and water are polar, oil is nonpolar","Sugar is an ionic compound","Oil is denser than water","Sugar has stronger dispersion forces than water")]},
+{name:"Hot Under the Collar",topic:"IMFs & properties",qs:[
+Q(1,"At room temperature, substances with the strongest IMFs are usually...","solids","gases","liquids","plasmas"),
+Q(1,"Stronger IMFs generally give a substance a ___ boiling point.","higher","lower","identical","negative"),
+Q(1,"What causes water's surface tension?","Attractions between water molecules pulling on the surface molecules","A thin film covering the water","Air pressure pushing down","Salt dissolved in the water"),
+Q(2,"More drops of water fit on a penny than drops of acetone. Why?","Water's hydrogen bonds hold it together more strongly","Acetone molecules are heavier","Water is nonpolar","Acetone forms hydrogen bonds"),
+Q(2,"Why does a belly flop hurt?","Strong IMFs give water high surface tension","Water molecules are covalently bonded to each other","Water is an ionic compound","Water is denser than ice"),
+Q(2,"Which liquid evaporates fastest at room temperature?","The one with the weakest IMFs","The one with the strongest IMFs","The most polar one","The one that forms hydrogen bonds"),
+Q(3,"Which has the higher boiling point, CH4 or H2O?","H2O, because of hydrogen bonding","CH4, because it has more atoms","They are about the same","CH4, because it is nonpolar"),
+Q(3,"Why does ice float on liquid water?","Hydrogen bonds lock the molecules into an open structure, so ice is less dense","Ice is denser than liquid water","Ice is full of trapped air and nothing else","Cold molecules weigh less"),
+Q(3,"When water boils, what is being overcome?","The IMFs between water molecules","The covalent bonds between H and O","The protons in the nucleus","Ionic bonds between water molecules"),
+Q(4,"Which halogen has the highest boiling point?","I2","Br2","Cl2","F2"),
+Q(4,"Methanol (CH3OH) is a liquid at room temperature, but methane (CH4) is a gas. Why?","Methanol's O–H lets it hydrogen bond; methane has only dispersion forces","Methane is ionic","Methanol has fewer electrons","Methane forms hydrogen bonds"),
+Q(4,"HF boils at about 20 °C and HCl at about −85 °C, even though HCl has more electrons. Why?","HF forms hydrogen bonds; HCl has only dipole-dipole and dispersion forces","HCl is nonpolar","HF is an ionic compound","HF molecules are heavier")]}
 ]}];
 
 const FINALS=[
 {topic:"The Full Workup",p:"Nitrogen trihydride, better known as ammonia: what are its formula, its shape, and its strongest intermolecular force?",o:["NH3, trigonal pyramidal, hydrogen bonding","NH3, trigonal planar, dipole-dipole","N3H, trigonal pyramidal, hydrogen bonding","NH3, tetrahedral, London dispersion only"]},
-{topic:"Iron Clad",p:"What is the formula for iron(III) phosphate?",o:["FePO4","Fe3(PO4)3","Fe(PO4)3","Fe3PO4"]},
-{topic:"Boiling Point Showdown",p:"Rank these from lowest to highest boiling point: CH4, HCl, H2O, NaCl.",o:["CH4 < HCl < H2O < NaCl","HCl < CH4 < H2O < NaCl","CH4 < H2O < HCl < NaCl","NaCl < H2O < HCl < CH4"]},
+{topic:"Formula to Force",p:"Sulfur dichloride: which choice gives its formula, its shape, and whether the molecule is polar?",o:["SCl2, bent, polar","SCl2, linear, nonpolar","S2Cl, bent, polar","SCl2, tetrahedral, nonpolar"]},
+{topic:"Boiling Point Showdown",p:"Rank these from lowest to highest boiling point: CH4, HCl, H2O, I2.",o:["CH4 < HCl < H2O < I2","CH4 < I2 < HCl < H2O","I2 < CH4 < HCl < H2O","HCl < CH4 < I2 < H2O"]},
 {topic:"Polar Bonds, Nonpolar Molecule",p:"In carbon tetrachloride (CCl4), each C–Cl bond has ΔEN = 0.61. Which description of the whole molecule is correct?",o:["Polar bonds, tetrahedral shape, nonpolar molecule with only dispersion forces","Polar bonds, trigonal pyramidal shape, polar molecule with dipole-dipole forces","Nonpolar bonds, tetrahedral shape, nonpolar molecule with only dispersion forces","Ionic bonds, square shape, an ionic crystal with ion-dipole forces"]},
-{topic:"Name Game Mashup",p:"Which list correctly names all three: N2O3, Cu2O, Mg3N2?",o:["dinitrogen trioxide, copper(I) oxide, magnesium nitride","dinitrogen trioxide, copper(II) oxide, magnesium nitride","nitrogen trioxide, copper(I) oxide, trimagnesium dinitride","dinitrogen trioxide, dicopper oxide, magnesium(II) nitride"]},
-{topic:"Count the Dots",p:"In the Lewis structure of water (H2O), how many total valence electrons are there, and how many lone pairs sit on the oxygen?",o:["8 electrons, 2 lone pairs","8 electrons, 1 lone pair","10 electrons, 2 lone pairs","8 electrons, 0 lone pairs"]}
+{topic:"Name Game Mashup",p:"Which list correctly names all three: N2O3, PCl3, SF6?",o:["dinitrogen trioxide, phosphorus trichloride, sulfur hexafluoride","nitrogen trioxide, phosphorus trichloride, sulfur hexafluoride","dinitrogen trioxide, monophosphorus trichloride, sulfur hexafluoride","dinitrogen trioxide, phosphorus trichloride, sulfur heptafluoride"]},
+{topic:"Count the Dots",p:"In the Lewis structure of water (H2O), how many total valence electrons are there, and how many lone pairs sit on the oxygen?",o:["8 electrons, 2 lone pairs","8 electrons, 1 lone pair","10 electrons, 2 lone pairs","8 electrons, 0 lone pairs"]},
+{topic:"Iron Clad",p:"What is the formula for iron(III) phosphate?",o:["FePO4","Fe3(PO4)3","Fe(PO4)3","Fe3PO4"]},
+{topic:"Mixed Bag",p:"Which list correctly names all three: N2O3, Cu2O, Mg3N2?",o:["dinitrogen trioxide, copper(I) oxide, magnesium nitride","dinitrogen trioxide, copper(II) oxide, magnesium nitride","nitrogen trioxide, copper(I) oxide, trimagnesium dinitride","dinitrogen trioxide, dicopper oxide, magnesium(II) nitride"]}
 ];
 
 /* ============ EXPLANATIONS (study mode) — same order as each category's 12 questions ============ */
@@ -390,6 +444,32 @@ const EXPLAIN={
 "Molecular formulas are actual atom counts, so N2O4 and NO2 are different molecules.",
 "No mono- on the first element, and the second element ends in -ide.",
 "CaCl2 is ionic, so it gets no prefixes. N2O is dinitrogen monoxide and SO3 is sulfur trioxide."],
+"Dot's All, Folks":[
+"Each dash is one shared pair of electrons, which is one covalent bond.",
+"Oxygen is in Group 16, so it has 6 valence electrons.",
+"Atoms bond to get 8 electrons in their outer shell, the stable arrangement noble gases have.",
+"Carbon has 4 and each hydrogen has 1: 4 + 4 × 1 = 8.",
+"The least electronegative atom goes in the center. Hydrogen can only form one bond, so it's never central.",
+"Carbon has 4 valence electrons, so it forms 4 bonds and usually has no lone pairs.",
+"Nitrogen has 5 and each hydrogen has 1: 5 + 3 × 1 = 8.",
+"Boron is stable with only 6 electrons, one of the exceptions to the octet rule.",
+"12 − 8 = 4 shared electrons, and 4 ÷ 2 = 2 bonds: H–O–H.",
+"Period 3 elements like phosphorus and sulfur have room for more than 8 electrons (expanded octets).",
+"16 − 10 = 6 shared electrons, and 6 ÷ 2 = 3 bonds: N≡N.",
+"5 (N) + 4 × 1 (H) = 9, minus 1 for the positive charge = 8."],
+"Polar Express":[
+"Unequal sharing gives one end a partial positive charge and the other a partial negative charge.",
+"Substances with similar polarity dissolve in each other: polar with polar, nonpolar with nonpolar.",
+"δ+ means partial positive: the shared electrons are pulled slightly away from that atom.",
+"A ΔEN under 0.4 means the electrons are shared about equally: nonpolar covalent.",
+"Water's charged ends attract other polar molecules and ions, so it dissolves many substances.",
+"Oil is nonpolar, so it can't attract polar water molecules. Like dissolves like.",
+"3.04 − 2.20 = 0.84. That's between 0.4 and 1.7: polar covalent.",
+"Fluorine is the most electronegative element, so H–F has the biggest ΔEN.",
+"In a symmetrical shape, equal bond dipoles point in opposite directions and cancel.",
+"SiF4 is tetrahedral and symmetrical, so its four polar Si–F bonds cancel out.",
+"Water's bent shape leaves its dipoles uncanceled. CO2's two dipoles point in opposite directions and cancel.",
+"C–Cl bonds are more polar than C–H bonds, so the pulls aren't balanced even in a tetrahedron."],
 "Bent Out of Shape":[
 "Electron groups are all negative, so they repel and spread as far apart as possible.",
 "Two electron groups on opposite sides make a straight line: 180°.",
@@ -403,6 +483,19 @@ const EXPLAIN={
 "A double bond counts as one electron group, so CO2 has 2 groups: linear.",
 "The two C=O dipoles point in opposite directions and cancel out.",
 "NH3's lone pair makes it lopsided, so its dipoles don't cancel. The other three are symmetrical."],
+"What's Your Angle?":[
+"Two atoms can only make a straight line, so every diatomic molecule is linear.",
+"Three electron groups spread out flat in a triangle: 120°.",
+"All the electrons in a double (or triple) bond sit in one region, so it counts as one group.",
+"2 bonds + 2 lone pairs on the central atom always gives a bent shape.",
+"4 bonded atoms and no lone pairs make a tetrahedron, just like CH4.",
+"BF3 has 3 groups spread flat (120°). CH4 has 4 groups, which squeeze to 109.5°.",
+"3 bonds + 1 lone pair makes a trigonal pyramid, just like NH3.",
+"Carbon has two electron groups (the single and the triple bond) and no lone pairs: linear, 180°.",
+"Carbon has 3 electron groups (one double bond, two single bonds) and no lone pairs: trigonal planar.",
+"3 electron groups with 1 lone pair: the lone pair pushes it into a bent shape, just under 120°.",
+"Each extra lone pair squeezes the angle: 109.5° (0 lone pairs), 107° (1), 104.5° (2).",
+"Nitrogen has 5 valence electrons, so a lone pair is left over. Boron has 3, so it has none."],
 "May the Force Be With You":[
 "Inter means between molecules. Intra means within one molecule.",
 "Every substance has electrons, so every substance has London dispersion forces.",
@@ -415,15 +508,30 @@ const EXPLAIN={
 "Ions are attracted to the charged ends of polar water molecules: ion-dipole.",
 "A hydrogen bond is an attraction between molecules, not a chemical bond inside one.",
 "From weakest to strongest: dispersion, dipole-dipole, hydrogen bonding, ion-dipole.",
-"Like dissolves like. Polar sugar mixes with polar water; nonpolar oil doesn't."]
+"Like dissolves like. Polar sugar mixes with polar water; nonpolar oil doesn't."],
+"Hot Under the Collar":[
+"Strong attractions hold particles tightly in place, so those substances are solids.",
+"It takes more energy to pull apart strongly attracted molecules, so they boil at a higher temperature.",
+"Surface molecules are pulled inward and sideways by their neighbors. There's no film to peel off.",
+"Water forms hydrogen bonds, while acetone only has weaker dipole-dipole forces, so water beads up more.",
+"Water's hydrogen bonds pull its surface molecules together, so the surface resists being broken.",
+"Weak IMFs let molecules escape the liquid easily, so it evaporates quickly (high vapor pressure).",
+"H2O forms hydrogen bonds. CH4 is nonpolar with only weak dispersion forces.",
+"Hydrogen bonds hold ice in an open, spread-out pattern, which makes ice less dense than liquid water.",
+"Boiling separates the molecules from each other. The H–O bonds inside each molecule stay intact.",
+"All four are nonpolar. I2 has the most electrons, so it has the strongest dispersion forces.",
+"Methanol has an H bonded to O, so it hydrogen bonds. Methane is nonpolar.",
+"Hydrogen bonding in HF is much stronger than the extra dispersion forces HCl gets from its additional electrons."]
 };
 const FINAL_EXPLAIN=[
 "tri- means 3 hydrogens: NH3. One lone pair makes it trigonal pyramidal, and H bonded to N allows hydrogen bonding.",
-"Fe^{3+} and PO4^{3-} already balance 1 : 1, so no subscripts are needed: FePO4.",
-"CH4 has only dispersion forces, HCl adds dipole-dipole, H2O has hydrogen bonds, and NaCl is held by ionic bonds.",
+"di- means 2 chlorines: SCl2. Sulfur has 2 bonds and 2 lone pairs, so it's bent, and a bent shape can't cancel its dipoles.",
+"CH4 has only weak dispersion forces, HCl adds dipole-dipole, and H2O hydrogen bonds. I2 is nonpolar but has so many electrons that its dispersion forces beat water's hydrogen bonds: it's a solid at room temperature.",
 "The C–Cl bonds are polar, but the tetrahedral shape is symmetrical, so the dipoles cancel.",
-"N2O3 is covalent (prefixes), Cu2O has copper 1+, and magnesium's charge is fixed (no prefixes, no numeral).",
-"2 × 1 (H) + 6 (O) = 8 electrons. The two bonds use 4, leaving 2 lone pairs on oxygen."];
+"Prefixes give every atom count, mono- is never used on the first element, and hexa- means 6.",
+"2 × 1 (H) + 6 (O) = 8 electrons. The two bonds use 4, leaving 2 lone pairs on oxygen.",
+"Fe^{3+} and PO4^{3-} already balance 1 : 1, so no subscripts are needed: FePO4.",
+"N2O3 is covalent (prefixes), Cu2O has copper 1+, and magnesium's charge is fixed (no prefixes, no numeral)."];
 ROUNDS.forEach(R=>R.cats.forEach(c=>c.qs.forEach((q,i)=>q.x=EXPLAIN[c.name][i])));
 FINALS.forEach((f,i)=>f.x=FINAL_EXPLAIN[i]);
 
@@ -432,7 +540,7 @@ const RANGES={1:[[3,5],[5,8],[8,10],[10,12]],2:[[6,10],[10,16],[16,20],[20,24]]}
 const CONDS={highest:"Highest score wins",lowest:"Lowest score wins",zero:"Closest to zero wins"};
 const CONDWHY={highest:"Keep the good points. Give the bad ones away.",lowest:"Dump positive points on rivals. Keep the negatives.",zero:"Aim for 0. Too high or too low both hurt."};
 const COLORS=["#ff6b6b","#4dabf7","#51cf66","#cc5de8","#ff922b","#22b8cf","#f06595"];
-const DEFAULT_NAMES=["Cations","Anions","Lone Pairs","Dipoles","Noble Gases","Valence Crew","Isotopes"];
+const DEFAULT_NAMES=["Cations","Anions","Lone Pairs","Dipoles","Octets","Valence Crew","Noble Gases"];
 const READ_S=5,NORMAL_S=20,CALC_S=60,STEAL_S=10,GRACE_S=2,FINAL_S=60,FINAL_MIN_CAP=30;
 
 /* ============ HELPERS ============ */
@@ -518,9 +626,9 @@ function render(){
   const b=$("banner");
   if(S.twist){b.classList.remove("hidden");b.textContent=CONDS[S.cond]}else b.classList.add("hidden");
   renderScores();
-  const bd=$("board");bd.classList.toggle("r2",S.round===2);
+  const bd=$("board"),nc=R.cats.length;bd.classList.toggle("r2",S.round===2);bd.style.setProperty("--cols",nc);
   let h=R.cats.map(c=>`<div class="ch disp">${esc(c.name)}<small>${esc(c.topic)}</small></div>`).join("");
-  for(let s=0;s<4;s++)for(let c=0;c<4;c++){
+  for(let s=0;s<4;s++)for(let c=0;c<nc;c++){
     const sl=S.boards[S.round][c][s];
     h+=sl.done?`<button class="tile disp" disabled>${sgn(sl.pts)}<span class="who">${esc(S.teams[sl.to].name)}</span></button>`
               :`<button class="tile disp" data-act="open" data-c="${c}" data-s="${s}" aria-label="${esc(R.cats[c].name)} question ${s+1}${S.round===2?(sl.pts>0?", positive":", negative"):""}">${s+1}${S.round===2?signChip(sl.pts):""}</button>`;
