@@ -1,0 +1,817 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chemical Bonding Unfair Game</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE occasion: classroom game show on a projector
+   IDEA a TV quiz board under stage lights; Round 2 board glows hotter
+   PICTURE the board itself, full width, numbered tiles
+   COLOUR deep navy stage, gold tiles and type, team colours on the scoreboard
+   TYPE heavy condensed system display (Impact/Arial Black) + system sans
+   LAYOUT top bar, scoreboard strip, 4-column board; modals full screen; phone stacks tighter */
+:root{color-scheme:dark;--bg:#081232;--deep:#050b22;--panel:#111f4d;--panel2:#18295f;--line:#2b3f80;--ink:#eef2ff;--muted:#a9b4d9;--gold:#f2c14e;--gold2:#ffdc7a;--ok:#2fbf71;--bad:#e5484d;--hot:#ff8a3d}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:radial-gradient(1200px 600px at 50% -10%,#1a2d6e 0%,var(--bg) 55%,var(--deep) 100%) fixed;color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100svh;overflow-x:clip}
+.wrap{padding-left:max(2.5vw,16px,env(safe-area-inset-left,0px));padding-right:max(2.5vw,16px,env(safe-area-inset-right,0px))}
+.disp{font-family:Impact,Haettenschweiler,"Arial Narrow Bold","Arial Black",sans-serif;letter-spacing:.02em;font-weight:900}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:disabled{cursor:default}
+.btn{background:var(--gold);color:#1a1300;font-weight:800;padding:12px 20px;border-radius:10px;font-size:17px;min-height:46px;box-shadow:0 3px 0 #a37a18}
+.btn:hover:not(:disabled){background:var(--gold2)}
+.btn:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #a37a18}
+.btn:disabled{opacity:.4}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line);box-shadow:none}
+.btn.ghost:hover:not(:disabled){border-color:var(--gold);background:rgba(242,193,78,.08)}
+.btn.red{background:var(--bad);color:#fff;box-shadow:0 3px 0 #8f2125}
+.btn.sm{padding:8px 14px;font-size:15px;min-height:40px}
+.hidden{display:none!important}
+
+/* setup */
+#setup{min-height:100svh;display:grid;place-items:center;padding-block:32px}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:2px solid var(--line);border-radius:18px;padding:clamp(20px,4vw,40px);width:min(640px,100%);box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.logo{font-size:clamp(40px,8vw,72px);line-height:.95;color:var(--gold);text-align:center;text-shadow:0 4px 0 #6b4c0a,0 0 30px rgba(242,193,78,.35)}
+.sub{text-align:center;color:var(--gold2);font-size:20px;margin:8px 0 4px;font-weight:700}
+.plan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:20px 0}
+.plan div{background:var(--deep);border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center;font-size:14px;color:var(--muted)}
+.plan b{display:block;color:var(--ink);font-size:16px}
+.field{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0}
+select,input{font:inherit;font-size:16px;background:var(--deep);color:var(--ink);border:2px solid var(--line);border-radius:8px;padding:9px 12px}
+select:focus,input:focus{outline:none;border-color:var(--gold)}
+.names{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;margin-bottom:20px}
+.nm{display:flex;align-items:center;gap:8px}
+.nm input{flex:1;width:100%}
+.dot{width:14px;height:14px;border-radius:50%;flex:none}
+.full{width:100%}
+
+/* game */
+#game{min-height:100svh;display:flex;flex-direction:column;padding-block:12px 20px;gap:10px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ttl{font-size:clamp(22px,3vw,34px);color:var(--gold);line-height:1}
+.ttl small{display:block;font-family:system-ui,sans-serif;font-size:14px;color:var(--muted);font-weight:600;letter-spacing:0;margin-top:4px}
+.banner{background:linear-gradient(90deg,#6b4c0a,var(--gold),#6b4c0a);color:#1a1300;text-align:center;font-weight:900;border-radius:10px;padding:8px 12px;font-size:clamp(16px,2vw,22px)}
+#scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.sc{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:8px 12px;position:relative;transition:border-color .2s,transform .2s}
+.sc.turn{border-color:var(--gold);transform:translateY(-2px);box-shadow:0 0 0 3px rgba(242,193,78,.25)}
+.sc .n{display:flex;align-items:center;gap:6px;font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc .s{font-size:clamp(28px,3.4vw,40px);line-height:1.05;font-variant-numeric:tabular-nums}
+.sc .tag{position:absolute;top:-10px;right:8px;background:var(--gold);color:#1a1300;font-size:11px;font-weight:900;border-radius:6px;padding:1px 6px}
+#board{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:auto repeat(4,minmax(64px,1fr));gap:clamp(5px,.8vw,10px);min-height:420px}
+.ch{background:var(--deep);border:2px solid var(--line);border-radius:10px;display:grid;place-items:center;text-align:center;padding:10px 6px;color:var(--gold2);font-size:clamp(15px,1.9vw,24px);line-height:1.05;min-height:72px}
+.ch small{display:block;font-family:system-ui,sans-serif;color:var(--muted);font-size:clamp(11px,1vw,13px);font-weight:600;letter-spacing:0;margin-top:4px}
+.tile{background:linear-gradient(180deg,#1d3480,#12245e);border:2px solid #2c4699;border-radius:10px;color:var(--gold);font-size:clamp(34px,5.5vw,72px);text-shadow:0 3px 0 rgba(0,0,0,.45);transition:transform .12s,border-color .12s}
+.tile:hover:not(:disabled){transform:scale(1.03);border-color:var(--gold)}
+.tile:disabled{background:var(--deep);border-color:#1a2654;color:#3b4a80;font-size:clamp(16px,2vw,24px);text-shadow:none}
+.tile .who{display:block;font-family:system-ui,sans-serif;font-size:clamp(10px,1vw,13px);letter-spacing:0;font-weight:600;color:#56659c}
+.r2 .tile{background:linear-gradient(180deg,#5a2a12,#2e1340);border-color:#8a4a1c;color:var(--gold2)}
+.r2 .ch{border-color:#6b3a1c}
+.tile .sg{display:inline-grid;place-items:center;width:1.5em;height:1.5em;margin-left:.15em;vertical-align:middle;border-radius:50%;font-size:.6em;line-height:1;text-shadow:none;color:#fff}
+.sg.pos{background:var(--ok)}.sg.neg{background:var(--bad)}
+.signline{display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:clamp(17px,2vw,22px);color:var(--ink)}
+.signline .sg{width:30px;height:30px;font-size:22px}
+.sg{display:inline-grid;place-items:center;border-radius:50%;color:#fff;font-family:Impact,"Arial Black",sans-serif}
+
+/* overlays */
+.ov{position:fixed;inset:0;z-index:50;background:rgba(3,7,22,.94);display:grid;place-items:center;overflow-y:auto;padding:max(16px,env(safe-area-inset-top,0px)) max(3vw,16px) max(16px,env(safe-area-inset-bottom,0px))}
+.box{width:min(1100px,100%);background:linear-gradient(180deg,var(--panel2),var(--panel));border:2px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,36px);box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.qhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;color:var(--muted);font-weight:700;font-size:15px}
+.qhead .cat{color:var(--gold2);font-size:clamp(18px,2.2vw,26px)}
+.qp{font-size:clamp(22px,3.2vw,40px);line-height:1.25;font-weight:700;margin:16px 0 20px}
+sub,sup{font-size:.68em;line-height:0}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.opt{display:flex;align-items:center;gap:14px;text-align:left;background:var(--deep);border:2px solid var(--line);border-radius:12px;padding:14px 16px;font-size:clamp(17px,2.1vw,26px);font-weight:600;min-height:64px;transition:border-color .12s,background .12s}
+.opt:hover:not(:disabled){border-color:var(--gold);background:#0d1a45}
+.opt .lt{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--panel2);color:var(--gold);font-weight:900;font-size:20px}
+.opt.right{border-color:var(--ok);background:rgba(47,191,113,.18)}
+.opt.right .lt{background:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad);background:rgba(229,72,77,.1);opacity:.6}
+.opt.wrong span:last-child{text-decoration:line-through}
+.opt.wrong .lt{background:var(--bad);color:#fff}
+.act{margin-top:22px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:2px solid var(--line);padding-top:18px}
+.act .msg{font-size:clamp(18px,2.2vw,26px);font-weight:800}
+.act .row{display:flex;gap:10px;flex-wrap:wrap}
+.timer{font-size:clamp(44px,6vw,76px);line-height:1;color:var(--gold);font-variant-numeric:tabular-nums;min-width:2.2ch;text-align:right}
+.timer.low{color:var(--bad)}
+.timer.read{color:var(--muted)}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.note{color:var(--muted);font-size:15px;font-weight:600}
+.recips{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;width:100%}
+.recips .btn{display:flex;align-items:center;gap:8px;justify-content:center}
+.pts{font-size:clamp(56px,9vw,120px);line-height:1;text-align:center;color:var(--gold)}
+.pts.neg{color:#ff8f93}
+.center{text-align:center}
+.big{font-size:clamp(40px,8vw,96px);line-height:.95;color:var(--gold);text-shadow:0 5px 0 #6b4c0a,0 0 40px rgba(242,193,78,.4)}
+.mid{font-size:clamp(20px,2.6vw,30px);font-weight:700;margin:14px 0}
+.cond{display:inline-block;background:var(--gold);color:#1a1300;border-radius:14px;padding:14px 26px;font-size:clamp(32px,6vw,72px);margin:16px 0;box-shadow:0 0 60px rgba(242,193,78,.5);animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
+.pulse{animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.55}}
+
+/* final */
+.frow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;background:var(--deep);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0}
+.frow .n{display:flex;align-items:center;gap:8px;font-weight:700;font-size:18px}
+.frow input{width:110px;text-align:center;font-size:20px}
+.seg{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.seg .btn.on{outline:3px solid #fff}
+.coin{display:inline-grid;place-items:center;width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--gold2),var(--gold) 55%,#9c7315);color:#1a1300;font-size:30px;font-weight:900;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
+.coin.spin{animation:spin .25s linear infinite}
+@keyframes spin{from{transform:rotateY(0)}to{transform:rotateY(360deg)}}
+.err{color:#ff8f93;font-weight:700;min-height:1.4em;margin-top:6px}
+.stand{display:grid;gap:8px;margin:18px auto 0;max-width:620px;text-align:left}
+.stand .frow.win{border-color:var(--gold);box-shadow:0 0 0 3px rgba(242,193,78,.3)}
+.stand .s{font-size:26px;font-variant-numeric:tabular-nums}
+/* study mode */
+#study{min-height:100svh;padding-block:20px 40px}
+.sw{max-width:960px;margin:0 auto}
+.shead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.shead .ttl{font-size:clamp(26px,4vw,40px)}
+.grp{margin:0 0 18px}
+.grp h3{margin:0 0 8px;font-size:16px;color:var(--gold2)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--line);background:var(--deep);border-radius:999px;padding:9px 16px;font-weight:700;font-size:15px;min-height:44px;color:var(--muted)}
+.chip.on{background:var(--gold);border-color:var(--gold);color:#1a1300}
+.chip:hover{border-color:var(--gold)}
+.bar{height:8px;background:var(--deep);border-radius:99px;overflow:hidden;margin:6px 0 14px}
+.bar i{display:block;height:100%;background:var(--gold);transition:width .3s}
+.xbox{margin-top:16px;border-left:5px solid var(--gold);background:var(--deep);border-radius:0 12px 12px 0;padding:14px 18px;font-size:clamp(16px,1.8vw,20px)}
+.xbox b{display:block;margin-bottom:4px;font-size:clamp(18px,2vw,22px)}
+.kbd{color:var(--muted);font-size:13px;margin-top:10px}
+.miss{margin:16px 0;display:grid;gap:8px}
+.miss div{background:var(--deep);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:15px}
+.miss small{display:block;color:var(--muted);font-weight:700}
+@media(max-width:700px){
+  .opts{grid-template-columns:minmax(0,1fr)}
+  .plan{grid-template-columns:minmax(0,1fr)}
+  .ch small{display:none}
+  .tile .who{display:none}
+  #board{min-height:340px;grid-template-rows:auto repeat(4,minmax(56px,1fr))}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="setup" class="wrap">
+  <div class="card">
+    <div class="logo disp">THE UNFAIR GAME</div>
+    <div class="sub">Chemical Bonding Edition</div>
+    <div class="plan">
+      <div><b>Round 1</b>Ionic bonding, naming &amp; formulas</div>
+      <div><b>Round 2</b>Covalent, shapes &amp; IMFs. Double points, signs showing</div>
+      <div><b>Final</b>Secret wagers, one hard question</div>
+    </div>
+    <div class="field"><label for="teamCount"><b>Number of teams</b></label><select id="teamCount"></select></div>
+    <div class="names" id="names"></div>
+    <button class="btn full" id="startBtn">Start game</button>
+    <button class="btn ghost full" data-act="study" style="margin-top:10px">Study on my own</button>
+  </div>
+</div>
+
+<div id="study" class="wrap hidden"><div class="sw" id="studybox"></div></div>
+
+<div id="game" class="wrap hidden">
+  <div class="top">
+    <div class="ttl disp" id="ttl"></div>
+    <button class="btn ghost sm" data-act="endearly">End game early &amp; reveal winner</button>
+  </div>
+  <div class="banner disp hidden" id="banner"></div>
+  <div id="scores"></div>
+  <div id="board"></div>
+</div>
+
+<div id="ov" class="ov hidden"><div class="box" id="ovbox"></div></div>
+
+<script>
+{
+/* ============ QUESTION BANK ============
+   Q(tier, prompt, correct, wrong1, wrong2, wrong3, calc)
+   Formulas: digits after a letter or ")" become subscripts; ^{...} becomes a superscript charge.
+   calc=true gives a 60 s first-attempt timer (formulas would fool a number-counting detector). */
+const Q=(t,p,a,b,c,d,calc)=>({t,p,o:[a,b,c,d],calc:!!calc});
+
+const ROUNDS=[
+{title:"Round 1: Ionic",cats:[
+{name:"Opposites Attract",topic:"Ionic bonding",qs:[
+Q(1,"What is a cation?","A positively charged ion","A negatively charged ion","A neutral atom","A shared pair of electrons"),
+Q(1,"Ionic bonds typically form between which types of elements?","A metal and a nonmetal","Two nonmetals","Two metals","Two noble gases"),
+Q(1,"Sodium has 1 valence electron and chlorine has 7. Which ions form when they bond?","Na^{+} and Cl^{-}","Na^{-} and Cl^{+}","Na^{+} and Cl^{7-}","Na^{2+} and Cl^{2-}"),
+Q(2,"What holds the ions together in an ionic compound?","Electrostatic attraction between oppositely charged ions","Shared pairs of electrons","A sea of delocalized electrons","Hydrogen bonds"),
+Q(2,"Which property is typical of ionic compounds?","High melting point","Low boiling point","Easily hammered into sheets","Conducts electricity as a solid"),
+Q(2,"In a Lewis dot diagram for calcium chloride, calcium has 2 valence electrons to give away. How many chlorine atoms does it need?","2","1","7","8"),
+Q(3,"Sodium's electronegativity is 0.93 and chlorine's is 3.16. What is the difference, and what bond forms?","2.23, ionic","2.23, polar covalent","4.09, ionic","1.23, polar covalent",true),
+Q(3,"Why do solid ionic compounds NOT conduct electricity, while their water solutions do?","In the solid, the ions are locked in fixed positions in the crystal lattice","Solid ionic compounds contain no ions","Water adds free electrons to the compound","The ions are destroyed when the solid dissolves"),
+Q(3,"Why are ionic compounds brittle?","A sharp blow shifts the lattice, lining up like charges that repel and crack the crystal","Their bonds are very weak","They contain free-moving electrons","They are made of separate molecules"),
+Q(4,"Which pair of ions has the strongest electrostatic attraction?","Ca^{2+} and O^{2-}","Na^{+} and Cl^{-}","K^{+} and Br^{-}","Cs^{+} and I^{-}"),
+Q(4,"A student says, \"NaCl holds together because sodium handed its electron to chlorine.\" What is the misconception?","The bond is the electrostatic attraction between the ions, not the transfer itself","Electrons are shared in NaCl, not transferred","Chlorine gives its electron to sodium","NaCl is not an ionic compound"),
+Q(4,"Magnesium (EN 1.31) bonds with oxygen (EN 3.44). How many electrons does each Mg atom transfer, and what bond forms?","2 electrons; ionic (ΔEN = 2.13)","1 electron; ionic (ΔEN = 2.13)","2 electrons; polar covalent (ΔEN = 1.13)","6 electrons; ionic (ΔEN = 4.75)",true)]},
+{name:"Salt of the Earth",topic:"Binary ionic naming",qs:[
+Q(1,"What is the name of NaCl?","sodium chloride","sodium chlorine","monosodium monochloride","chlorine sodide"),
+Q(1,"When naming an ionic compound, which ion is written first?","The cation (metal)","The anion (nonmetal)","Whichever has more atoms","Whichever comes first alphabetically"),
+Q(1,"What ending does a single-atom anion get in a compound's name?","-ide","-ate","-ite","-ium"),
+Q(2,"Name MgCl2.","magnesium chloride","magnesium dichloride","magnesium(II) chloride","magnesium chlorine"),
+Q(2,"What is the formula for potassium oxide?","K2O","KO","KO2","K2O2"),
+Q(2,"Rubies and sapphires are both Al2O3. What is its name?","aluminum oxide","dialuminum trioxide","aluminum(III) oxide","aluminum oxygen"),
+Q(3,"What is the formula for calcium nitride?","Ca3N2","CaN","Ca2N3","Ca3N",true),
+Q(3,"What is the formula for aluminum sulfide?","Al2S3","AlS","Al3S2","AlS3",true),
+Q(3,"In the formula Li2S, what does the subscript 2 tell you?","There are two lithium ions for every sulfide ion","Lithium has a 2+ charge","Sulfur has a 2+ charge","There are two sulfur atoms"),
+Q(4,"Why is calcium oxide written CaO and not Ca2O2?","Ionic formulas use the lowest whole-number ratio of ions (a formula unit)","CaO forms individual molecules","Oxygen can never have a subscript","Ca2O2 has an overall charge"),
+Q(4,"Which ionic formula is written correctly?","Na3P","MgCl","K2Cl","CaBr",true),
+Q(4,"Strontium is in Group 2 and selenium is in Group 16. What is their compound's name and formula?","strontium selenide, SrSe","strontium selenide, Sr2Se","strontium selenium, SrSe2","distrontium selenide, Sr2Se2")]},
+{name:"Poly Want a Cracker?",topic:"Polyatomic ions",qs:[
+Q(1,"What is a polyatomic ion?","A covalently bonded group of atoms with an overall charge","An ion made of a single atom","A molecule with no charge","A metal that can form more than one charge"),
+Q(1,"What is the name of the OH^{-} ion?","hydroxide","oxide","hydrogen oxide","hydrate"),
+Q(1,"Which polyatomic ion is a cation?","ammonium, NH4^{+}","nitrate, NO3^{-}","sulfate, SO4^{2-}","carbonate, CO3^{2-}"),
+Q(2,"Name NaNO3.","sodium nitrate","sodium nitride","sodium nitrite","sodium trinitrate"),
+Q(2,"What is the formula for the sulfate ion?","SO4^{2-}","SO3^{2-}","S^{2-}","SO4^{-}"),
+Q(2,"The crusty scale left by hard water is mostly CaCO3. What is its name?","calcium carbonate","calcium carbide","calcium tricarbonate","calcium carbon oxide"),
+Q(3,"What is the formula for magnesium hydroxide?","Mg(OH)2","MgOH2","MgOH","Mg2OH",true),
+Q(3,"When does a polyatomic ion need parentheses in a formula?","Only when more than one of that ion is present","Always","Only when the ion is a cation","Only when the metal is multivalent"),
+Q(3,"What is the formula for ammonium sulfide?","(NH4)2S","NH4S","NH4S2","(NH4)S2",true),
+Q(4,"What is the formula for calcium phosphate?","Ca3(PO4)2","Ca2(PO4)3","CaPO4","Ca3PO42",true),
+Q(4,"What is the formula for ammonium phosphate?","(NH4)3PO4","NH4(PO4)3","NH4PO4","(NH4)2PO4",true),
+Q(4,"Name Al2(SO4)3.","aluminum sulfate","dialuminum trisulfate","aluminum sulfite","aluminum(III) sulfate")]},
+{name:"When in Roman",topic:"Multivalent metals",qs:[
+Q(1,"What does the Roman numeral in iron(III) chloride tell you?","The iron ion has a 3+ charge","There are 3 iron atoms","There are 3 chloride ions","Iron is in period 3"),
+Q(1,"Ionic names use a Roman numeral when the metal...","can form more than one charge","is in Group 1","has a subscript bigger than 1","is bonded to oxygen"),
+Q(1,"Which metal needs a Roman numeral in its compound names?","Copper","Sodium","Calcium","Aluminum"),
+Q(2,"Which transition metal does NOT need a Roman numeral because it forms only one ion?","Zinc","Iron","Copper","Chromium"),
+Q(2,"What is the formula for copper(II) oxide?","CuO","Cu2O","CuO2","Cu2O2"),
+Q(2,"Lead is not a transition metal. Does lead(II) chloride still need its Roman numeral?","Yes, because lead can form more than one charge","No, only transition metals get Roman numerals","No, because chloride's charge is fixed","Yes, because every metal gets a Roman numeral"),
+Q(3,"Name FeCl3.","iron(III) chloride","iron(II) chloride","iron trichloride","iron(I) chloride",true),
+Q(3,"What is the formula for tin(IV) bromide?","SnBr4","Sn4Br","SnBr","Sn4Br4"),
+Q(3,"Name CuCl.","copper(I) chloride","copper(II) chloride","copper chloride","monocopper chloride"),
+Q(4,"Name MnO2.","manganese(IV) oxide","manganese(II) oxide","manganese(I) oxide","manganese(III) oxide",true),
+Q(4,"Name Fe2(SO4)3.","iron(III) sulfate","iron(II) sulfate","iron(VI) sulfate","iron(II) sulfide",true),
+Q(4,"Chromium forms two oxides: green Cr2O3 and dark red CrO3. What are their names?","chromium(III) oxide and chromium(VI) oxide","chromium(VI) oxide and chromium(III) oxide","chromium(II) oxide and chromium(III) oxide","chromium(III) oxide and chromium(III) oxide",true)]}
+]},
+{title:"Round 2: Covalent & IMFs",cats:[
+{name:"Sharing Is Caring",topic:"Covalent bonding",qs:[
+Q(1,"In a covalent bond, electrons are...","shared between atoms","transferred from one atom to another","free to roam in a sea","destroyed"),
+Q(1,"Covalent bonds usually form between...","two nonmetals","a metal and a nonmetal","two metals","a metal and a noble gas"),
+Q(1,"What is a molecule?","A group of atoms held together by covalent bonds","A crystal of oppositely charged ions","A single charged atom","A metal atom surrounded by free electrons"),
+Q(2,"Which bond is nonpolar covalent?","H–H","H–Cl","H–O","Na–Cl"),
+Q(2,"In a polar covalent bond, electrons are...","shared unequally","shared equally","completely transferred","not involved in the bond"),
+Q(2,"How many electrons are shared in a double bond?","4","2","6","8"),
+Q(3,"Hydrogen (EN 2.20) bonds with chlorine (EN 3.16). What is the ΔEN, and what bond forms?","0.96, polar covalent","0.96, nonpolar covalent","0.96, ionic","5.36, ionic",true),
+Q(3,"Carbon (EN 2.55) bonds with hydrogen (EN 2.20). What is the ΔEN, and what bond forms?","0.35, nonpolar covalent","0.35, polar covalent","0.35, ionic","4.75, ionic",true),
+Q(3,"In an H–F bond, which atom carries the partial negative charge (δ−)?","Fluorine, because it is more electronegative","Hydrogen, because it is smaller","Neither; the electrons are shared equally","Both atoms equally"),
+Q(4,"Why is hydrogen never the central atom in a Lewis structure?","It can form only one single bond","It is the most electronegative element","It has no valence electrons","It always forms double bonds"),
+Q(4,"For CO2, electrons needed = 24 and electrons available = 16. How many bonds does the molecule have?","4 bonds (two double bonds)","2 bonds","8 bonds","3 bonds",true),
+Q(4,"Why can carbon and oxygen form both CO and CO2, while sodium and chlorine form only NaCl?","Ionic compounds must balance fixed charges; nonmetals can share electrons in different ratios","Covalent bonds are always stronger than ionic bonds","NaCl is a molecule and CO is not","Oxygen has no fixed number of valence electrons")]},
+{name:"Di Another Day",topic:"Covalent naming & formulas",qs:[
+Q(1,"What number does the prefix tri- mean?","3","2","4","6"),
+Q(1,"Name CO2.","carbon dioxide","carbon(II) oxide","monocarbon dioxide","carbon oxide"),
+Q(1,"Which prefix means 5?","penta-","hexa-","tetra-","hepta-"),
+Q(2,"What is the formula for dinitrogen tetroxide?","N2O4","N4O2","NO4","N2O"),
+Q(2,"Name PCl5.","phosphorus pentachloride","potassium pentachloride","monophosphorus pentachloride","phosphorus pentachlorine"),
+Q(2,"Name CO.","carbon monoxide","carbon oxide","monocarbon monoxide","carbon monooxide"),
+Q(3,"Name N2O5.","dinitrogen pentoxide","nitrogen pentoxide","dinitrogen pentaoxide","pentanitrogen dioxide"),
+Q(3,"What is the formula for sulfur hexafluoride?","SF6","S6F","SF5","S2F6"),
+Q(3,"Why do covalent names use Greek prefixes when ionic names don't?","The same two nonmetals can combine in several ratios, so prefixes say exactly how many atoms","Prefixes show the charge on each ion","Ionic compounds are too small to need prefixes","Prefixes are only for compounds that contain hydrogen"),
+Q(4,"A student writes the formula for dinitrogen tetroxide as NO2 \"because it reduces.\" What's wrong?","Molecular formulas show the actual number of atoms and are never reduced","Nothing; molecular formulas are always reduced","It should be written N4O2","The prefixes should have been ignored"),
+Q(4,"Which name is written correctly?","carbon tetrachloride","monocarbon tetrachloride","carbon tetrachlorine","tetracarbon chloride"),
+Q(4,"Which compound is named correctly?","CaCl2: calcium chloride","CaCl2: calcium dichloride","N2O: nitrogen oxide","SO3: monosulfur trioxide")]},
+{name:"Bent Out of Shape",topic:"Lewis structures & VSEPR",qs:[
+Q(1,"According to VSEPR theory, electron groups around a central atom...","spread out as far apart as possible","cluster together on one side","always line up in a straight line","pair up with the protons"),
+Q(1,"What is the bond angle in a linear molecule?","180°","120°","109.5°","90°"),
+Q(1,"What is a lone pair?","A pair of valence electrons not shared between atoms","The pair of electrons in a double bond","Two atoms bonded together","A pair of protons in the nucleus"),
+Q(2,"Four bonded atoms and no lone pairs on the central atom gives which shape?","tetrahedral","trigonal pyramidal","bent","trigonal planar"),
+Q(2,"What is the shape of a water molecule?","bent","linear","trigonal planar","tetrahedral"),
+Q(2,"What is the bond angle in methane, CH4?","109.5°","120°","180°","104.5°"),
+Q(3,"Ammonia (NH3) has three bonded atoms and one lone pair on nitrogen. What is its shape?","trigonal pyramidal","trigonal planar","tetrahedral","bent"),
+Q(3,"Why is water's bond angle (104.5°) smaller than methane's (109.5°)?","Water's two lone pairs take up more space and push the bonds closer together","Oxygen is a smaller atom than carbon","Water contains double bonds","The hydrogen atoms attract each other"),
+Q(3,"BF3 has three bonded atoms and no lone pairs on boron. What are its shape and bond angle?","trigonal planar, 120°","trigonal pyramidal, 107°","tetrahedral, 109.5°","bent, 118°"),
+Q(4,"CO2 contains two double bonds. What is its shape?","linear, because each double bond counts as one electron group","bent, because there are four bonds","tetrahedral, because there are four shared pairs","trigonal planar, because oxygen has lone pairs"),
+Q(4,"CO2 has polar C=O bonds, yet the molecule is nonpolar. Why?","Its linear shape is symmetrical, so the bond dipoles cancel","Carbon and oxygen have equal electronegativity","Double bonds are never polar","Carbon has lone pairs that cancel the charge"),
+Q(4,"Which molecule is polar?","NH3","CH4","CO2","BF3")]},
+{name:"May the Force Be With You",topic:"Intermolecular forces",qs:[
+Q(1,"Intermolecular forces act...","between neighboring molecules","between atoms inside a single molecule","inside the nucleus","only in metals"),
+Q(1,"Which IMF is present in ALL substances?","London dispersion forces","Hydrogen bonding","Dipole-dipole forces","Ion-dipole forces"),
+Q(1,"Which are stronger, intramolecular forces (bonds) or intermolecular forces?","Intramolecular forces (chemical bonds)","Intermolecular forces","They are always equal","It depends only on the temperature"),
+Q(2,"Which is the weakest intermolecular force?","London dispersion","Hydrogen bonding","Dipole-dipole","Ion-dipole"),
+Q(2,"Hydrogen bonding happens when H is bonded to which atoms?","N, O, or F","C, S, or P","Na, K, or Li","Any atom at all"),
+Q(2,"At room temperature, substances with the weakest IMFs are usually...","gases","solids","liquids","crystals"),
+Q(3,"Why does iodine (I2) have a higher boiling point than bromine (Br2)?","I2 has more electrons, so its dispersion forces are stronger","I2 is polar and Br2 is not","I2 molecules form hydrogen bonds","Br2 is an ionic compound"),
+Q(3,"CO and N2 both have 14 electrons. Why does CO boil at a higher temperature?","CO is polar, so it has dipole-dipole forces on top of dispersion forces","CO forms hydrogen bonds","N2 has stronger dispersion forces","CO is an ionic compound"),
+Q(3,"When NaCl dissolves in water, which attraction forms between the ions and the water molecules?","Ion-dipole","London dispersion","Hydrogen bonding","Metallic bonding"),
+Q(4,"A \"hydrogen bond\" in water is best described as...","an attraction between an H on one molecule and an O on a neighboring molecule","the covalent bond between H and O inside one molecule","an ionic bond between H^{+} and O^{2-}","a bond between two hydrogen atoms"),
+Q(4,"Which list orders the IMFs from weakest to strongest?","dispersion < dipole-dipole < hydrogen bonding < ion-dipole","ion-dipole < hydrogen bonding < dipole-dipole < dispersion","dipole-dipole < dispersion < ion-dipole < hydrogen bonding","dispersion < hydrogen bonding < dipole-dipole < ion-dipole"),
+Q(4,"Sugar dissolves in water, but oil doesn't. What's the best explanation?","Like dissolves like: sugar and water are polar, oil is nonpolar","Sugar is an ionic compound","Oil is denser than water","Sugar has stronger dispersion forces than water")]}
+]}];
+
+const FINALS=[
+{topic:"The Full Workup",p:"Nitrogen trihydride, better known as ammonia: what are its formula, its shape, and its strongest intermolecular force?",o:["NH3, trigonal pyramidal, hydrogen bonding","NH3, trigonal planar, dipole-dipole","N3H, trigonal pyramidal, hydrogen bonding","NH3, tetrahedral, London dispersion only"]},
+{topic:"Iron Clad",p:"What is the formula for iron(III) phosphate?",o:["FePO4","Fe3(PO4)3","Fe(PO4)3","Fe3PO4"]},
+{topic:"Boiling Point Showdown",p:"Rank these from lowest to highest boiling point: CH4, HCl, H2O, NaCl.",o:["CH4 < HCl < H2O < NaCl","HCl < CH4 < H2O < NaCl","CH4 < H2O < HCl < NaCl","NaCl < H2O < HCl < CH4"]},
+{topic:"Polar Bonds, Nonpolar Molecule",p:"In carbon tetrachloride (CCl4), each C–Cl bond has ΔEN = 0.61. Which description of the whole molecule is correct?",o:["Polar bonds, tetrahedral shape, nonpolar molecule with only dispersion forces","Polar bonds, trigonal pyramidal shape, polar molecule with dipole-dipole forces","Nonpolar bonds, tetrahedral shape, nonpolar molecule with only dispersion forces","Ionic bonds, square shape, an ionic crystal with ion-dipole forces"]},
+{topic:"Name Game Mashup",p:"Which list correctly names all three: N2O3, Cu2O, Mg3N2?",o:["dinitrogen trioxide, copper(I) oxide, magnesium nitride","dinitrogen trioxide, copper(II) oxide, magnesium nitride","nitrogen trioxide, copper(I) oxide, trimagnesium dinitride","dinitrogen trioxide, dicopper oxide, magnesium(II) nitride"]},
+{topic:"Count the Dots",p:"In the Lewis structure of water (H2O), how many total valence electrons are there, and how many lone pairs sit on the oxygen?",o:["8 electrons, 2 lone pairs","8 electrons, 1 lone pair","10 electrons, 2 lone pairs","8 electrons, 0 lone pairs"]}
+];
+
+/* ============ EXPLANATIONS (study mode) — same order as each category's 12 questions ============ */
+const EXPLAIN={
+"Opposites Attract":[
+"Cations have lost electrons, so they're positive. Think ca+ion: cats are \"paws-itive.\"",
+"Metals give up electrons easily and nonmetals grab them, so the large electronegativity gap makes an ionic bond.",
+"Na loses its 1 valence electron to become Na^{+}; Cl gains 1 to complete its octet and becomes Cl^{-}.",
+"An ionic bond is the electrostatic attraction between oppositely charged cations and anions.",
+"Strong attractions between ions take a lot of energy to overcome, so melting points are high.",
+"Each Cl can accept only 1 electron, so calcium's 2 electrons need 2 chlorine atoms: CaCl2.",
+"3.16 − 0.93 = 2.23. That's above 1.7, so the bond is ionic.",
+"In a solid the ions are stuck in the lattice. Dissolved ions can move, so the solution conducts.",
+"Shifting the lattice puts like charges side by side. They repel and the crystal cracks.",
+"Larger charges (2+ and 2−) on small ions give the strongest attraction.",
+"The transfer creates the ions, but the bond itself is the attraction between the oppositely charged ions.",
+"Mg has 2 valence electrons to give. 3.44 − 1.31 = 2.13, which is above 1.7, so it's ionic."],
+"Salt of the Earth":[
+"Metal name first, then the nonmetal with an -ide ending: sodium chloride.",
+"The cation always comes first, in both names and formulas.",
+"Single-atom anions end in -ide: chloride, oxide, nitride.",
+"Ionic names never use prefixes, and magnesium only forms Mg^{2+}, so there's no Roman numeral.",
+"Two K^{+} ions balance one O^{2-} ion: K2O.",
+"Aluminum's charge is always 3+, so there are no prefixes and no Roman numeral: aluminum oxide.",
+"Ca^{2+} and N^{3-}: 3 × (+2) = +6 and 2 × (−3) = −6, so Ca3N2.",
+"Al^{3+} and S^{2-}: 2 × (+3) = +6 and 3 × (−2) = −6, so Al2S3.",
+"Subscripts count ions. Charges are written as superscripts.",
+"Ca^{2+} and O^{2-} balance 1 : 1, and a formula unit is always the lowest whole-number ratio.",
+"Three Na^{+} balance one P^{3-}. None of the other formulas balance their charges.",
+"Strontium forms Sr^{2+} and selenium forms Se^{2-}, which balance 1 : 1. The anion takes -ide."],
+"Poly Want a Cracker?":[
+"A polyatomic ion is a covalently bonded group of atoms that acts as one unit with an overall charge.",
+"OH^{-} is hydroxide.",
+"Ammonium, NH4^{+}, is the common positive polyatomic ion. The other three are negative.",
+"NO3^{-} is nitrate. Nitride is N^{3-} and nitrite is NO2^{-}.",
+"Sulfate is SO4^{2-}. SO3^{2-} is sulfite.",
+"CO3^{2-} is carbonate, so CaCO3 is calcium carbonate.",
+"Mg^{2+} needs two OH^{-} ions, and the parentheses show there are two hydroxide units.",
+"Parentheses are only needed when there's more than one of that polyatomic ion.",
+"Two NH4^{+} ions balance one S^{2-} ion: (NH4)2S.",
+"Ca^{2+} and PO4^{3-}: 3 × (+2) = +6 and 2 × (−3) = −6, so Ca3(PO4)2.",
+"Three NH4^{+} ions balance one PO4^{3-} ion: (NH4)3PO4.",
+"Aluminum's charge is fixed at 3+, so the name is simply aluminum sulfate (SO4^{2-})."],
+"When in Roman":[
+"The Roman numeral is the metal ion's charge, not a count of atoms.",
+"Roman numerals are only for metals that can form more than one charge.",
+"Copper can be Cu^{+} or Cu^{2+}. Sodium, calcium and aluminum each have only one charge.",
+"Zinc only forms Zn^{2+}, so it never needs a Roman numeral.",
+"Cu^{2+} and O^{2-} balance 1 : 1: CuO.",
+"Any metal that can form more than one charge gets a Roman numeral, including lead and tin.",
+"Three Cl^{-} ions make −3, so iron must be 3+: iron(III) chloride.",
+"Tin(IV) is Sn^{4+}, which needs four Br^{-} ions: SnBr4.",
+"One Cl^{-} means copper is 1+: copper(I) chloride.",
+"Two O^{2-} ions make −4, so manganese is 4+, even though the subscript is 2.",
+"Three SO4^{2-} ions make −6, shared by two iron ions, so each iron is 3+.",
+"In Cr2O3, −6 is shared by two Cr (3+ each). In CrO3, one Cr balances −6 by itself (6+)."],
+"Sharing Is Caring":[
+"Covalent bonds form when atoms share pairs of electrons.",
+"Nonmetals all have fairly high electronegativities, so they share electrons instead of transferring them.",
+"A molecule is a group of atoms held together by covalent bonds.",
+"Two identical atoms have ΔEN = 0, so they share electrons equally.",
+"In a polar bond, the more electronegative atom pulls the shared electrons closer.",
+"Each bond is one shared pair, so a double bond shares 2 pairs, or 4 electrons.",
+"3.16 − 2.20 = 0.96. That's between 0.4 and 1.7: polar covalent.",
+"2.55 − 2.20 = 0.35. That's under 0.4: nonpolar covalent.",
+"Fluorine is more electronegative, so it pulls the shared electrons closer and gets δ−.",
+"Hydrogen only needs 2 electrons, so it forms one bond and always sits on the outside.",
+"24 − 16 = 8 shared electrons, and 8 ÷ 2 = 4 bonds: O=C=O.",
+"Ionic formulas are fixed by balancing charges. Shared electrons can combine in more than one ratio."],
+"Di Another Day":[
+"tri- means 3, as in sulfur trioxide.",
+"One carbon (no mono- on the first element) and two oxygens: carbon dioxide.",
+"mono 1, di 2, tri 3, tetra 4, penta 5, hexa 6.",
+"di- means 2 nitrogens and tetra- means 4 oxygens: N2O4.",
+"P is phosphorus (K is potassium), and five chlorines make pentachloride.",
+"The single oxygen gets mono-, and the extra o drops before \"oxide\": monoxide.",
+"di- means 2 N and penta- means 5 O, and the a drops before \"oxide\": pentoxide.",
+"hexa- means 6 fluorines: SF6.",
+"Two nonmetals can form several compounds (like CO and CO2), so the name has to say how many atoms.",
+"Molecular formulas are actual atom counts, so N2O4 and NO2 are different molecules.",
+"No mono- on the first element, and the second element ends in -ide.",
+"CaCl2 is ionic, so it gets no prefixes. N2O is dinitrogen monoxide and SO3 is sulfur trioxide."],
+"Bent Out of Shape":[
+"Electron groups are all negative, so they repel and spread as far apart as possible.",
+"Two electron groups on opposite sides make a straight line: 180°.",
+"A lone pair is a pair of valence electrons that isn't part of a bond.",
+"Four bonded atoms and no lone pairs spread into a tetrahedron (109.5°).",
+"Oxygen has 2 bonds and 2 lone pairs, which bends the molecule (104.5°).",
+"Four bonds and no lone pairs make a tetrahedral shape: 109.5°.",
+"Three bonds plus one lone pair make a trigonal pyramid (about 107°).",
+"Lone pairs take up more room than bonds, so they squeeze the bond angle.",
+"Three bonds and no lone pairs spread out flat in a triangle: 120°.",
+"A double bond counts as one electron group, so CO2 has 2 groups: linear.",
+"The two C=O dipoles point in opposite directions and cancel out.",
+"NH3's lone pair makes it lopsided, so its dipoles don't cancel. The other three are symmetrical."],
+"May the Force Be With You":[
+"Inter means between molecules. Intra means within one molecule.",
+"Every substance has electrons, so every substance has London dispersion forces.",
+"Chemical bonds hold atoms together much more strongly than molecules attract each other.",
+"London dispersion forces come from temporary dipoles, so they're the weakest IMF.",
+"Hydrogen bonding needs H bonded to a very electronegative atom: N, O, or F.",
+"Weak IMFs let particles spread apart easily, so those substances are gases.",
+"More electrons make bigger temporary dipoles, so dispersion forces are stronger.",
+"They have the same number of electrons, but CO is polar, which adds dipole-dipole attraction.",
+"Ions are attracted to the charged ends of polar water molecules: ion-dipole.",
+"A hydrogen bond is an attraction between molecules, not a chemical bond inside one.",
+"From weakest to strongest: dispersion, dipole-dipole, hydrogen bonding, ion-dipole.",
+"Like dissolves like. Polar sugar mixes with polar water; nonpolar oil doesn't."]
+};
+const FINAL_EXPLAIN=[
+"tri- means 3 hydrogens: NH3. One lone pair makes it trigonal pyramidal, and H bonded to N allows hydrogen bonding.",
+"Fe^{3+} and PO4^{3-} already balance 1 : 1, so no subscripts are needed: FePO4.",
+"CH4 has only dispersion forces, HCl adds dipole-dipole, H2O has hydrogen bonds, and NaCl is held by ionic bonds.",
+"The C–Cl bonds are polar, but the tetrahedral shape is symmetrical, so the dipoles cancel.",
+"N2O3 is covalent (prefixes), Cu2O has copper 1+, and magnesium's charge is fixed (no prefixes, no numeral).",
+"2 × 1 (H) + 6 (O) = 8 electrons. The two bonds use 4, leaving 2 lone pairs on oxygen."];
+ROUNDS.forEach(R=>R.cats.forEach(c=>c.qs.forEach((q,i)=>q.x=EXPLAIN[c.name][i])));
+FINALS.forEach((f,i)=>f.x=FINAL_EXPLAIN[i]);
+
+/* ============ SETTINGS ============ */
+const RANGES={1:[[3,5],[5,8],[8,10],[10,12]],2:[[6,10],[10,16],[16,20],[20,24]]};
+const CONDS={highest:"Highest score wins",lowest:"Lowest score wins",zero:"Closest to zero wins"};
+const CONDWHY={highest:"Keep the good points. Give the bad ones away.",lowest:"Dump positive points on rivals. Keep the negatives.",zero:"Aim for 0. Too high or too low both hurt."};
+const COLORS=["#ff6b6b","#4dabf7","#51cf66","#cc5de8","#ff922b","#22b8cf","#f06595"];
+const DEFAULT_NAMES=["Cations","Anions","Lone Pairs","Dipoles","Noble Gases","Valence Crew","Isotopes"];
+const READ_S=5,NORMAL_S=20,CALC_S=60,STEAL_S=10,GRACE_S=2,FINAL_S=60,FINAL_MIN_CAP=30;
+
+/* ============ HELPERS ============ */
+const $=id=>document.getElementById(id);
+const rnd=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const chem=s=>esc(s).replace(/\^\{([^}]*)\}/g,(m,x)=>"<sup>"+x.replace(/-/g,"−")+"</sup>").replace(/([A-Za-z\)])(\d+)/g,"$1<sub>$2</sub>");
+const fmt=n=>n<0?"−"+Math.abs(n):String(n);
+const sgn=n=>n<0?"−"+Math.abs(n):"+"+n;
+const dot=t=>`<span class="dot" style="background:${t.color}"></span>`;
+const LET="ABCD";
+const signChip=p=>`<span class="sg ${p>0?"pos":"neg"}">${p>0?"+":"−"}</span>`;
+/* how far a score is from winning (lower = better) under the locked condition */
+const away=(score,c)=>c==="highest"?-score:c==="lowest"?score:Math.abs(score);
+/* Round 2 misses: points go to the team that leaves the race closest (smallest gap between best and worst) */
+function catchUp(pts){
+  const T=S.teams;let best=Infinity,picks=[];
+  T.forEach((t,i)=>{
+    const ks=T.map((u,j)=>away(u.score+(i===j?pts:0),S.cond)),gap=Math.max(...ks)-Math.min(...ks);
+    if(gap<best){best=gap;picks=[i]}else if(gap===best)picks.push(i);
+  });
+  return picks[rnd(picks.length)];
+}
+const missRecipient=()=>S.round===2?catchUp(slot().pts):rnd(S.teams.length);
+
+let S=null,cur=null,tInt=null,fInt=null,lastNames=null;
+
+/* ============ SETUP ============ */
+function showSetup(names){
+  S=null;closeOv();
+  $("setup").classList.remove("hidden");$("game").classList.add("hidden");$("study").classList.add("hidden");
+  const sel=$("teamCount");
+  if(!sel.options.length)for(let i=2;i<=7;i++)sel.add(new Option(i+" teams",i));
+  const n=names&&names.length?names.length:4;
+  sel.value=n;renderNames(names);
+}
+function renderNames(names){
+  const n=+$("teamCount").value,old=[...document.querySelectorAll(".nm input")].map(i=>i.value);
+  $("names").innerHTML=Array.from({length:n},(_,i)=>{
+    const v=(names&&names[i])||old[i]||DEFAULT_NAMES[i];
+    return `<div class="nm"><span class="dot" style="background:${COLORS[i]}"></span><input id="team-name-${i}" maxlength="22" value="${esc(v)}" aria-label="Team ${i+1} name"></div>`}).join("");
+}
+$("teamCount").addEventListener("change",()=>renderNames());
+$("startBtn").addEventListener("click",()=>{
+  const n=+$("teamCount").value;
+  newGame(Array.from({length:n},(_,i)=>($("team-name-"+i).value.trim()||DEFAULT_NAMES[i])));
+});
+
+/* No repeats: every question that gets opened (and every Final used) is remembered for this session.
+   New games pick unseen questions first; once a slot's pool of 3 is used up, it starts over,
+   skipping the one shown most recently. */
+let HIST={};
+function freshPick(key,pool){
+  const used=HIST[key]||[];let fresh=pool.filter(x=>!used.includes(x));
+  if(!fresh.length){const last=used[used.length-1];HIST[key]=[last];fresh=pool.filter(x=>x!==last)}
+  return fresh[rnd(fresh.length)];
+}
+function markUsed(key,v){const a=HIST[key]||(HIST[key]=[]);if(!a.includes(v))a.push(v)}
+
+function makeBoard(r){
+  return ROUNDS[r-1].cats.map((cat,ci)=>[0,1,2,3].map(s=>{
+    const pool=cat.qs.map((q,i)=>i).filter(i=>cat.qs[i].t===s+1);
+    const [lo,hi]=RANGES[r][s],mag=lo+rnd(hi-lo+1);
+    return {qi:freshPick(`${r}-${ci}-${s}`,pool),pts:(Math.random()<.5?-1:1)*mag,order:shuffle([0,1,2,3]),done:false,to:null};
+  }));
+}
+function newGame(names){
+  lastNames=names;stopT();stopF();cur=null;closeOv();
+  const ks=Object.keys(CONDS);
+  S={phase:"board",teams:names.map((n,i)=>({name:n,score:0,color:COLORS[i]})),turn:rnd(names.length),
+     cond:ks[rnd(ks.length)],round:1,twist:false,boards:{1:makeBoard(1),2:makeBoard(2)},final:null,early:false};
+  render();
+}
+
+/* ============ BOARD ============ */
+function render(){
+  $("setup").classList.add("hidden");
+  if(S.phase==="end"){renderEnd();return}
+  $("game").classList.remove("hidden");
+  const R=ROUNDS[S.round-1];
+  $("ttl").innerHTML=`Unfair Game: Chemical Bonding<small>${esc(R.title)}${S.round===2?" · double points":""}</small>`;
+  const b=$("banner");
+  if(S.twist){b.classList.remove("hidden");b.textContent=CONDS[S.cond]}else b.classList.add("hidden");
+  renderScores();
+  const bd=$("board");bd.classList.toggle("r2",S.round===2);
+  let h=R.cats.map(c=>`<div class="ch disp">${esc(c.name)}<small>${esc(c.topic)}</small></div>`).join("");
+  for(let s=0;s<4;s++)for(let c=0;c<4;c++){
+    const sl=S.boards[S.round][c][s];
+    h+=sl.done?`<button class="tile disp" disabled>${sgn(sl.pts)}<span class="who">${esc(S.teams[sl.to].name)}</span></button>`
+              :`<button class="tile disp" data-act="open" data-c="${c}" data-s="${s}" aria-label="${esc(R.cats[c].name)} question ${s+1}${S.round===2?(sl.pts>0?", positive":", negative"):""}">${s+1}${S.round===2?signChip(sl.pts):""}</button>`;
+  }
+  bd.innerHTML=h;
+  if(S.phase==="final")renderFinal();
+}
+function renderScores(){
+  $("scores").innerHTML=S.teams.map((t,i)=>{
+    const turn=S.phase==="board"&&i===S.turn;
+    return `<div class="sc${turn?" turn":""}" style="border-left:6px solid ${t.color}">${turn?'<span class="tag">UP NEXT</span>':""}<div class="n">${dot(t)}${esc(t.name)}</div><div class="s disp">${fmt(t.score)}</div></div>`}).join("");
+}
+const roundDone=r=>S.boards[r].every(col=>col.every(sl=>sl.done));
+
+/* ============ QUESTION FLOW ============ */
+function slot(){return S.boards[S.round][cur.c][cur.s]}
+function qd(){const cat=ROUNDS[S.round-1].cats[cur.c];return{cat,Q:cat.qs[slot().qi]}}
+function openQ(c,s){
+  if(S.boards[S.round][c][s].done)return;
+  markUsed(`${S.round}-${c}-${s}`,S.boards[S.round][c][s].qi);
+  cur={c,s,team:S.turn,tried:[],struck:[],state:"read",left:READ_S,recip:null,next:null};
+  renderQ();showOv();
+  stopT();tInt=setInterval(()=>{cur.left--;if(cur.left<=0)startAttempt(qd().Q.calc?CALC_S:NORMAL_S);else updT()},1000);
+}
+function startAttempt(sec){
+  stopT();cur.state="live";cur.left=sec;renderQ();
+  tInt=setInterval(()=>{
+    cur.left--;
+    if(cur.state==="live"&&cur.left<=0){cur.state="grace";cur.left=GRACE_S;renderQ();return}
+    if(cur.state==="grace"&&cur.left<=0){stopT();wrong(null);return}
+    updT();
+  },1000);
+}
+function stopT(){if(tInt){clearInterval(tInt);tInt=null}}
+function updT(){
+  const el=$("qtimer");if(!el)return;
+  el.textContent=cur.left;
+  el.classList.toggle("low",cur.state!=="read"&&cur.left<=5);
+}
+function choose(oi){
+  if(!["read","live","grace"].includes(cur.state)||cur.struck.includes(oi))return;
+  stopT();
+  if(oi===0){cur.state="correct";renderQ()}else wrong(oi);
+}
+function wrong(oi){
+  if(oi!==null)cur.struck.push(oi);
+  cur.tried.push(cur.team);
+  const n=S.teams.length;cur.next=null;
+  /* once three wrong choices are crossed out, a steal would be a free answer, so steals end */
+  if(cur.struck.length<3)for(let k=1;k<n;k++){const t=(cur.team+k)%n;if(!cur.tried.includes(t)){cur.next=t;break}}
+  if(cur.next===null){cur.state="none";cur.recip=missRecipient()}else cur.state="missed";
+  cur.missedBy=oi===null?"time":"wrong";
+  renderQ();
+}
+function applyPts(){const sl=slot();sl.to=cur.recip;S.teams[cur.recip].score+=sl.pts;renderScores()}
+function backToBoard(){
+  const sl=slot();sl.done=true;S.turn=(S.turn+1)%S.teams.length;cur=null;closeOv();render();
+  if(roundDone(S.round))setTimeout(checkRound,350);
+}
+
+function renderQ(){
+  const {cat,Q}=qd(),sl=slot(),T=S.teams,team=T[cur.team];
+  const open=["read","live","grace"].includes(cur.state);
+  const reveal=["correct","revealed","none","noneRevealed"].includes(cur.state);
+  const opts=sl.order.map((oi,k)=>{
+    let cls="";if(cur.struck.includes(oi))cls="wrong";if(reveal&&oi===0)cls="right";
+    return `<button class="opt ${cls}" data-act="opt" data-o="${oi}" ${open&&!cur.struck.includes(oi)?"":"disabled"}><span class="lt">${LET[k]}</span><span>${chem(Q.o[oi])}</span></button>`}).join("");
+  let act="";
+  const who=`<span style="color:${team.color}">${esc(team.name)}</span>`;
+  if(cur.state==="read")act=`<div><div class="msg">Read it aloud. ${who} answers first.</div><div class="note">${Q.calc?"Work-it-out question: 60 s timer":"20 s timer"} starts automatically.</div></div><div class="row"><button class="btn ghost sm" data-act="closeq">Wrong tile, close</button><button class="btn sm" data-act="startnow">Start timer now</button><div class="timer read disp" id="qtimer">${cur.left}</div></div>`;
+  else if(cur.state==="live"||cur.state==="grace")act=`<div><div class="msg">${who} is answering${cur.tried.length?" (steal)":""}</div><div class="note">${cur.state==="grace"?'<span class="bad pulse">TIME! Last chance to click their answer.</span>':"Click the choice the team gives."}</div></div><div class="timer disp${cur.left<=5?" low":""}" id="qtimer">${cur.left}</div>`;
+  else if(cur.state==="missed"){const nx=T[cur.next];act=`<div class="msg bad">${cur.missedBy==="time"?"Out of time":"Not quite"}, ${esc(team.name)}.</div><div class="row"><button class="btn ghost sm" data-act="stopsteal">Stop: no one got it</button><button class="btn" data-act="steal">Steal: ${esc(nx.name)}</button></div>`}
+  else if(cur.state==="correct")act=`<div style="width:100%"><div class="msg ok">Correct, ${esc(team.name)}! Who gets the points?</div><div class="note" style="margin:4px 0 12px">${S.round===2?`<span class="signline">${signChip(sl.pts)} These points are ${sl.pts>0?"positive":"negative"}. The size stays hidden until you choose.</span>`:"Decide before you see them."}</div><div class="recips">${T.map((t,i)=>`<button class="btn ghost" data-act="recip" data-t="${i}">${dot(t)}${esc(t.name)}${i===cur.team?" (keep)":""}</button>`).join("")}</div></div>`;
+  else if(cur.state==="none")act=`<div><div class="msg">No one got it. ${S.round===2?"The points go where they keep the race closest:":"Points go to a random team:"}</div><div class="mid" style="color:${T[cur.recip].color}">${esc(T[cur.recip].name)}</div></div><button class="btn" data-act="revealnone">Reveal points</button>`;
+  else{const r=T[cur.recip];act=`<div style="width:100%"><div class="pts disp${sl.pts<0?" neg":""}">${sgn(sl.pts)}</div><div class="mid center">to <span style="color:${r.color}">${esc(r.name)}</span></div><div class="center"><button class="btn" data-act="back">Back to the board</button></div></div>`}
+  $("ovbox").innerHTML=`<div class="qhead"><div><div class="cat disp">${esc(cat.name)}</div>${esc(ROUNDS[S.round-1].title)} · Question ${cur.s+1}${S.round===2?" · double points":""}</div><div>Turn: <span style="color:${T[S.turn].color}">${esc(T[S.turn].name)}</span></div></div><div class="qp">${chem(Q.p)}</div><div class="opts">${opts}</div><div class="act">${act}</div>`;
+}
+
+/* ============ OVERLAYS ============ */
+function showOv(){$("ov").classList.remove("hidden")}
+function closeOv(){$("ov").classList.add("hidden");$("ovbox").innerHTML=""}
+function interstitial(big,line,ms,next){
+  $("ovbox").innerHTML=`<div class="center"><div class="big disp">${big}</div><div class="mid">${line}</div></div>`;showOv();setTimeout(next,ms);
+}
+function checkRound(){
+  if(S.phase!=="board"||!roundDone(S.round))return;
+  if(S.round===1)interstitial("Round 1 complete!","Something has been hiding all game…",2600,twistIntro);
+  else interstitial("Board cleared!","Time for the Final Question.",2600,startFinal);
+}
+function twistIntro(){
+  $("ovbox").innerHTML=`<div class="center"><div class="big disp">The Twist</div><div class="mid">The win condition was locked in before the first question.<br>Now you get to know what it is.</div><button class="btn" data-act="twistreveal">Reveal the win condition</button></div>`;showOv();
+}
+function twistReveal(){
+  $("ovbox").innerHTML=`<div class="center"><div class="mid">From here to the end of the game:</div><div class="cond disp">${CONDS[S.cond]}</div><div class="mid">${CONDWHY[S.cond]}</div><div class="note" style="margin-bottom:18px;max-width:640px;margin-inline:auto">Round 2 changes three things. Points are doubled. Every tile shows whether it's + or −, but the size stays hidden. Missed questions no longer go to a random team: they go wherever they keep the race closest. The Final Question comes after.</div><button class="btn" data-act="round2">Start Round 2</button></div>`;
+}
+function confirmEnd(){
+  const late=S.phase==="final";
+  $("ovbox").innerHTML=`<div class="center"><div class="big disp" style="font-size:clamp(34px,6vw,64px)">End the game now?</div><div class="mid">${late?"This skips the rest of the Final Question.":S.round===2?"This skips the rest of Round 2 and the Final.":"This skips the rest of the game, including the Final."}</div><div class="row" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn ghost" data-act="cancelend">Keep playing</button><button class="btn red" data-act="confirmend">End &amp; reveal winner</button></div></div>`;showOv();
+}
+
+/* ============ FINAL QUESTION ============ */
+function startFinal(){
+  const cap=Math.max(FINAL_MIN_CAP,...S.teams.map(t=>Math.abs(t.score)));
+  S.phase="final";
+  const fi=freshPick("final",FINALS.map((f,i)=>i));markUsed("final",fi);
+  S.final={i:fi,order:shuffle([0,1,2,3]),step:"wager",cap,wagers:S.teams.map(()=>null),right:S.teams.map(()=>null),sign:S.teams.map(()=>0),err:""};
+  render();
+}
+function stopF(){if(fInt){clearInterval(fInt);fInt=null}}
+function renderFinal(){
+  const F=S.final,FQ=FINALS[F.i],T=S.teams;
+  let h=`<div class="qhead"><div><div class="cat disp">Final Question</div>Topic: <b style="color:var(--ink)">${esc(FQ.topic)}</b></div><div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><span>Wager cap: <b class="disp" style="color:var(--gold);font-size:22px">${F.cap}</b></span><button class="btn ghost sm" data-act="endearly">End game early</button></div></div>`;
+  if(F.step==="wager"){
+    h+=`<div class="qp" style="font-size:clamp(24px,3.4vw,40px)">${esc(FQ.topic)}</div>
+    <div class="note">Each team secretly writes a wager from 0 to ${F.cap}. The cap is the biggest distance from zero on the board (minimum ${FINAL_MIN_CAP}). Right answer: you choose + or −. Wrong answer: a coin flip chooses for you.</div>
+    ${T.map((t,i)=>`<div class="frow"><div class="n">${dot(t)}${esc(t.name)} <span class="note">(${fmt(t.score)})</span></div><input id="wager-${i}" type="password" inputmode="numeric" autocomplete="off" placeholder="0–${F.cap}" aria-label="${esc(t.name)} wager"></div>`).join("")}
+    <div class="err" id="werr">${esc(F.err||"")}</div><div class="act"><div class="note">Wagers stay hidden until answers are marked.</div><button class="btn" data-act="lockwagers">Lock wagers &amp; show the question</button></div>`;
+  }else{
+    const showAns=F.step!=="question";
+    h+=`<div class="qp">${chem(FQ.p)}</div><div class="opts">${F.order.map((oi,k)=>`<div class="opt${showAns&&oi===0?" right":""}"><span class="lt">${LET[k]}</span><span>${chem(FQ.o[oi])}</span></div>`).join("")}</div>`;
+    if(F.step==="question")h+=`<div class="act"><div class="msg">Teams write their letter on a whiteboard.</div><div class="row"><button class="btn sm" data-act="fstop">Time's up: mark answers</button><div class="timer disp" id="ftimer">${F.left??FINAL_S}</div></div></div>`;
+    else if(F.step==="mark"){
+      h+=`<div class="act" style="display:block"><div class="msg">Correct answer: ${LET[F.order.indexOf(0)]}. Mark each team.</div>${T.map((t,i)=>`<div class="frow"><div class="n">${dot(t)}${esc(t.name)}</div><div class="seg"><button class="btn sm${F.right[i]===true?" on":" ghost"}" data-act="fmark" data-t="${i}" data-v="1">Right</button><button class="btn sm red${F.right[i]===false?" on":""}" style="${F.right[i]===false?"":"opacity:.55"}" data-act="fmark" data-t="${i}" data-v="0">Wrong</button></div></div>`).join("")}<div class="center" style="margin-top:12px"><button class="btn" data-act="fcontinue" ${F.right.every(v=>v!==null)?"":"disabled"}>Reveal wagers</button></div></div>`;
+    }else{
+      h+=`<div class="act" style="display:block"><div class="msg">Right answers choose their sign. Wrong answers flip the coin.</div>${T.map((t,i)=>{
+        const w=F.wagers[i],sg=F.sign[i];let ctl;
+        if(F.right[i]){ctl=`<button class="btn sm${sg===1?" on":" ghost"}" data-act="fsign" data-t="${i}" data-v="1">+${w}</button><button class="btn sm${sg===-1?" on":" ghost"}" data-act="fsign" data-t="${i}" data-v="-1">−${w}</button>`}
+        else if(sg===0)ctl=`<span class="coin${F.flipping===i?" spin":""}" id="coin-${i}">?</span><button class="btn sm" data-act="fflip" data-t="${i}" ${F.flipping!=null?"disabled":""}>Flip coin</button>`;
+        else ctl=`<span class="coin">${sg>0?"+":"−"}</span><b class="disp" style="font-size:24px;color:${sg>0?"var(--ok)":"#ff8f93"}">${sg>0?"+":"−"}${w}</b>`;
+        return `<div class="frow"><div class="n">${dot(t)}${esc(t.name)} <span class="note">wagered ${w} · ${F.right[i]?'<span class="ok">right</span>':'<span class="bad">wrong</span>'}</span></div><div class="seg" style="align-items:center">${ctl}</div></div>`}).join("")}
+      <div class="center" style="margin-top:12px"><button class="btn" data-act="fapply" ${F.sign.every(v=>v!==0)?"":"disabled"}>Apply &amp; reveal the winner</button></div></div>`;
+    }
+  }
+  $("ovbox").innerHTML=h;showOv();
+}
+function lockWagers(){
+  const F=S.final,w=[];
+  for(let i=0;i<S.teams.length;i++){
+    const raw=$("wager-"+i).value.trim();
+    if(!/^\d+$/.test(raw)||+raw>F.cap){F.err=`${S.teams[i].name}: enter a whole number from 0 to ${F.cap}.`;const keep=S.teams.map((_,j)=>$("wager-"+j).value);renderFinal();keep.forEach((v,j)=>$("wager-"+j).value=v);return}
+    w.push(+raw);
+  }
+  F.wagers=w;F.err="";F.step="question";F.left=FINAL_S;renderFinal();
+  stopF();fInt=setInterval(()=>{F.left--;const el=$("ftimer");if(el){el.textContent=Math.max(F.left,0);el.classList.toggle("low",F.left<=10)}if(F.left<=0)stopF()},1000);
+}
+function flip(i){
+  const F=S.final;F.flipping=i;renderFinal();
+  setTimeout(()=>{F.sign[i]=Math.random()<.5?1:-1;F.flipping=null;renderFinal()},1300);
+}
+function applyFinal(){
+  const F=S.final;S.teams.forEach((t,i)=>t.score+=F.sign[i]*F.wagers[i]);endGame(false);
+}
+
+/* ============ END ============ */
+function endGame(early){stopT();stopF();cur=null;S.early=early;S.phase="end";render()}
+function renderEnd(){
+  renderScores();
+  const T=S.teams.map((t,i)=>({...t,i})),c=S.cond;
+  const key=t=>away(t.score,c);
+  T.sort((a,b)=>key(a)-key(b));
+  const best=key(T[0]),win=T.filter(t=>key(t)===best);
+  const note=!S.twist?`<div class="note" style="margin-top:8px">The win condition was locked in at the start but the game ended before it was revealed.</div>`:"";
+  $("ovbox").innerHTML=`<div class="center"><div class="mid" style="margin-top:0">${S.early?"Game ended early.":"Final results"}</div><div class="cond disp">${CONDS[c]}</div>${note}
+  <div class="mid">${win.length>1?"It's a tie! Winners:":"Winner:"}</div><div class="big disp">${win.map(t=>esc(t.name)).join(" &amp; ")}</div>
+  <div class="stand">${T.map((t,k)=>`<div class="frow${key(t)===best?" win":""}"><div class="n">${k+1}. ${dot(t)}${esc(t.name)}</div><div class="s disp">${fmt(t.score)}</div></div>`).join("")}</div>
+  <div class="row" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px"><button class="btn ghost" data-act="newteams">Change teams</button><button class="btn" data-act="newsame">New game, same teams</button></div><div class="note" style="margin-top:10px">New games skip the questions you've already played.</div></div>`;
+  showOv();
+}
+
+/* ============ STUDY MODE ============ */
+let ST=null;
+const ALL_ITEMS=(()=>{const out=[];ROUNDS.forEach((R,r)=>R.cats.forEach((cat,c)=>cat.qs.forEach((q,i)=>out.push({k:r+"-"+c,r,c,i,t:q.t}))));FINALS.forEach((f,fi)=>out.push({k:"final",fi,t:4}));return out})();
+const itemQ=it=>{
+  if(it.k==="final"){const f=FINALS[it.fi];return{cat:"Final challenge",lvl:"Final",p:f.p,o:f.o,x:f.x}}
+  const cat=ROUNDS[it.r].cats[it.c],q=cat.qs[it.i];return{cat:cat.name,lvl:"Level "+q.t,p:q.p,o:q.o,x:q.x};
+};
+function showStudy(){
+  stopT();stopF();closeOv();cur=null;
+  if(S)lastNames=S.teams.map(t=>t.name);S=null;
+  $("setup").classList.add("hidden");$("game").classList.add("hidden");$("study").classList.remove("hidden");
+  if(!ST)ST={sel:new Set(ALL_ITEMS.map(i=>i.k)),tiers:new Set([1,2,3,4]),shuf:true};
+  ST.view="pick";renderStudy();window.scrollTo(0,0);
+}
+const studyPool=()=>ALL_ITEMS.filter(it=>ST.sel.has(it.k)&&(it.k==="final"||ST.tiers.has(it.t)));
+function startStudy(list){
+  ST.list=(ST.shuf?shuffle(list):list).map(it=>({...it,order:shuffle([0,1,2,3])}));
+  ST.idx=0;ST.right=0;ST.missed=[];ST.picked=null;ST.view="card";renderStudy();window.scrollTo(0,0);
+}
+function renderStudy(){
+  const head=`<div class="shead"><div class="ttl disp">Study Mode<small>Chemical Bonding · no teams, no timer, no points</small></div><button class="btn ghost sm" data-act="sMenu">Back to the game menu</button></div>`;
+  let h=head;
+  if(ST.view==="pick"){
+    const chip=(k,label)=>`<button class="chip${ST.sel.has(k)?" on":""}" data-act="sTog" data-k="${k}" aria-pressed="${ST.sel.has(k)}">${esc(label)}</button>`;
+    const n=studyPool().length;
+    h+=`<div class="card" style="width:100%">
+      ${ROUNDS.map((R,r)=>`<div class="grp"><h3>${esc(R.title)}</h3><div class="chips">${R.cats.map((c,ci)=>chip(r+"-"+ci,c.name+" · "+c.topic)).join("")}</div></div>`).join("")}
+      <div class="grp"><h3>Final</h3><div class="chips">${chip("final","Final challenge questions")}</div></div>
+      <div class="grp"><h3>Difficulty</h3><div class="chips">${[1,2,3,4].map(t=>`<button class="chip${ST.tiers.has(t)?" on":""}" data-act="sTier" data-t="${t}" aria-pressed="${ST.tiers.has(t)}">Level ${t}${t===1?" (easiest)":t===4?" (hardest)":""}</button>`).join("")}</div></div>
+      <div class="grp"><div class="chips"><button class="chip${ST.shuf?" on":""}" data-act="sShuf" aria-pressed="${ST.shuf}">Shuffle order</button><button class="chip" data-act="sAll">Select all topics</button><button class="chip" data-act="sNone">Clear topics</button></div></div>
+      <button class="btn full" data-act="sStart" ${n?"":"disabled"}>${n?`Start studying ${n} question${n>1?"s":""}`:"Pick at least one topic and level"}</button></div>`;
+  }else if(ST.view==="card"){
+    const it=ST.list[ST.idx],q=itemQ(it),done=ST.picked!==null,last=ST.idx===ST.list.length-1;
+    h+=`<div class="box" style="width:100%"><div class="qhead"><div><div class="cat disp">${esc(q.cat)}</div>${q.lvl} · Question ${ST.idx+1} of ${ST.list.length}</div><div>${ST.right} right so far</div></div>
+      <div class="bar"><i style="width:${(ST.idx+(done?1:0))/ST.list.length*100}%"></i></div>
+      <div class="qp">${chem(q.p)}</div>
+      <div class="opts">${it.order.map((oi,k)=>{let cls="";if(done&&oi===0)cls="right";else if(done&&oi===ST.picked)cls="wrong";
+        return `<button class="opt ${cls}" data-act="sAns" data-o="${oi}" ${done?"disabled":""}><span class="lt">${LET[k]}</span><span>${chem(q.o[oi])}</span></button>`}).join("")}</div>
+      ${done?`<div class="xbox"><b class="${ST.picked===0?"ok":"bad"}">${ST.picked===0?"Correct!":"Not quite. The answer is "+LET[it.order.indexOf(0)]+"."}</b>${chem(q.x)}</div>
+        <div class="act" style="justify-content:flex-end"><button class="btn" data-act="sNext" id="sNextBtn">${last?"See my results":"Next question"}</button></div>`:""}
+      <div class="kbd">Keyboard: A–D or 1–4 to answer, Enter for next.</div></div>`;
+  }else{
+    const tot=ST.list.length,pct=Math.round(ST.right/tot*100);
+    h+=`<div class="box center" style="width:100%"><div class="mid" style="margin-top:0">You got</div><div class="big disp">${ST.right} / ${tot}</div><div class="mid">${pct}%${pct===100?". Perfect!":""}</div>
+      ${ST.missed.length?`<div class="miss" style="text-align:left">${ST.missed.map(it=>{const q=itemQ(it);return `<div><small>${esc(q.cat)} · ${q.lvl}</small>${chem(q.p)}<br><span class="ok">${chem(q.o[0])}</span></div>`}).join("")}</div>`:""}
+      <div class="row" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">${ST.missed.length?`<button class="btn" data-act="sRetry">Retry the ${ST.missed.length} I missed</button>`:""}<button class="btn ghost" data-act="sPick">Pick new topics</button></div></div>`;
+  }
+  $("studybox").innerHTML=h;
+}
+function studyAnswer(oi){
+  if(ST.picked!==null)return;
+  ST.picked=oi;const it=ST.list[ST.idx];
+  if(oi===0)ST.right++;else ST.missed.push(it);
+  renderStudy();const nb=$("sNextBtn");if(nb)nb.focus({preventScroll:true});
+}
+function studyNext(){
+  if(ST.picked===null)return;
+  ST.idx++;ST.picked=null;
+  if(ST.idx>=ST.list.length)ST.view="done";
+  renderStudy();window.scrollTo(0,0);
+}
+document.addEventListener("keydown",e=>{
+  if(!ST||ST.view!=="card"||$("study").classList.contains("hidden")||e.target.matches("input,select,textarea"))return;
+  const k=e.key.toUpperCase(),pos="ABCD".indexOf(k)>-1?"ABCD".indexOf(k):"1234".indexOf(k);
+  if(pos>-1&&ST.picked===null){e.preventDefault();studyAnswer(ST.list[ST.idx].order[pos])}
+  else if((e.key==="Enter"||e.key==="ArrowRight")&&ST.picked!==null){e.preventDefault();studyNext()}
+});
+
+/* ============ CLICKS ============ */
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-act]");if(!b||b.disabled)return;
+  const a=b.dataset.act,t=+b.dataset.t;
+  if(a==="open")openQ(+b.dataset.c,+b.dataset.s);
+  else if(a==="opt")choose(+b.dataset.o);
+  else if(a==="startnow")startAttempt(qd().Q.calc?CALC_S:NORMAL_S);
+  else if(a==="closeq"){stopT();cur=null;closeOv()}
+  else if(a==="steal"){cur.team=cur.next;startAttempt(STEAL_S)}
+  else if(a==="stopsteal"){cur.state="none";cur.recip=missRecipient();renderQ()}
+  else if(a==="recip"){cur.recip=t;applyPts();cur.state="revealed";renderQ()}
+  else if(a==="revealnone"){applyPts();cur.state="noneRevealed";renderQ()}
+  else if(a==="back")backToBoard();
+  else if(a==="twistreveal")twistReveal();
+  else if(a==="round2"){S.twist=true;S.round=2;closeOv();render()}
+  else if(a==="endearly")confirmEnd();
+  else if(a==="cancelend"){if(S.phase==="final")renderFinal();else closeOv()}
+  else if(a==="confirmend")endGame(true);
+  else if(a==="lockwagers")lockWagers();
+  else if(a==="fstop"){stopF();S.final.step="mark";renderFinal()}
+  else if(a==="fmark"){S.final.right[t]=b.dataset.v==="1";renderFinal()}
+  else if(a==="fcontinue"){S.final.step="sign";renderFinal()}
+  else if(a==="fsign"){S.final.sign[t]=+b.dataset.v;renderFinal()}
+  else if(a==="fflip")flip(t);
+  else if(a==="fapply")applyFinal();
+  else if(a==="study")showStudy();
+  else if(a==="sMenu"){$("study").classList.add("hidden");showSetup(lastNames)}
+  else if(a==="sTog"){const k=b.dataset.k;ST.sel.has(k)?ST.sel.delete(k):ST.sel.add(k);renderStudy()}
+  else if(a==="sTier"){ST.tiers.has(t)?ST.tiers.delete(t):ST.tiers.add(t);renderStudy()}
+  else if(a==="sShuf"){ST.shuf=!ST.shuf;renderStudy()}
+  else if(a==="sAll"){ALL_ITEMS.forEach(i=>ST.sel.add(i.k));renderStudy()}
+  else if(a==="sNone"){ST.sel.clear();renderStudy()}
+  else if(a==="sStart")startStudy(studyPool());
+  else if(a==="sAns")studyAnswer(+b.dataset.o);
+  else if(a==="sNext")studyNext();
+  else if(a==="sRetry")startStudy(ST.missed.map(({order,...it})=>it));
+  else if(a==="sPick"){ST.view="pick";renderStudy()}
+  else if(a==="newsame")newGame(S.teams.map(x=>x.name));
+  else if(a==="newteams")showSetup(S.teams.map(x=>x.name));
+});
+
+/* keep the game if the page reloads mid-class (artifact viewer only) */
+window.claude?.hot?.snapshot?.(()=>({S,names:lastNames,hist:HIST}));
+const boot=d=>{
+  if(d&&d.hist)HIST=d.hist;
+  if(d&&d.S&&d.S.phase){
+    S=d.S;lastNames=d.names;
+    if(S.final){S.final.flipping=null;if(S.final.step==="question")S.final.left=0}
+    render();
+    if(S.phase==="board"&&roundDone(S.round))checkRound();
+  }else showSetup(d&&d.names);
+};
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
